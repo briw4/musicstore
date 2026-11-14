@@ -70,11 +70,4 @@ Le test initial verifie que le contexte Spring demarre.
 ## Etat actuel
 
 Initialisation uniquement : point d'entree Spring Boot, dependances, configuration minimale, structure des couches et test de demarrage.
-Les fonctionnalites Instrument, Client, Panier et Commande seront ajoutees une par une, sur demande.
-
-## Workflow
-
-- Une branche par fonctionnalite.
-- Des commits petits et cibles.
-- Apres chaque fonctionnalite, attendre la demande de l'utilisateur avant de poursuivre.
-- Ne pas utiliser de tiret cadratin dans les fichiers, messages de commit ou descriptions.
+Les fonctionnalites Instrument, Client, Panier et Commande seront ajoutees dans les prochaines etapes.
