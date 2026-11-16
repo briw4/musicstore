@@ -99,6 +99,35 @@ Les erreurs utilisent le format `application/problem+json`. Les erreurs de valid
 
 Les donnees sont stockees en memoire et perdues au redemarrage de l'application.
 
+## API clients
+
+| Methode | Route | Resultat |
+| --- | --- | --- |
+| `GET` | `/api/clients` | Liste des clients, `200 OK` |
+| `GET` | `/api/clients/{id}` | Client, `200 OK` |
+| `POST` | `/api/clients` | Creation, `201 Created` avec en-tete `Location` |
+| `PUT` | `/api/clients/{id}` | Modification des informations, `200 OK` |
+
+Exemple de creation sous PowerShell :
+
+```powershell
+$body = @{
+    nom = "Dupont"
+    prenom = "Jean"
+    email = "jean.dupont@example.com"
+    telephone = "0601020304"
+} | ConvertTo-Json
+
+$client = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/clients" -ContentType "application/json" -Body $body
+Invoke-RestMethod -Uri "http://localhost:8080/api/clients/$($client.id)"
+```
+
+Le meme corps JSON est utilise pour `PUT`. L'identifiant est genere par le serveur et ignore dans les corps des requetes.
+Le nom, le prenom et l'email sont obligatoires et ne peuvent pas etre blancs. L'email doit etre valide. Le telephone est facultatif.
+
+Un client inexistant retourne `404 Not Found`, y compris pour `PUT`.
+Les erreurs utilisent le meme format `application/problem+json` que pour les instruments.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
