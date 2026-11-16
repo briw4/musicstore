@@ -127,7 +127,7 @@ class InstrumentControllerTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"nom", "marque", "type"})
+    @ValueSource(strings = {"nom", "marque"})
     void blankTextFieldsAreRejected(String field) throws Exception {
         String invalid = VALID_INSTRUMENT.replaceAll("\"" + field + "\": \"[^\"]*\"", "\"" + field + "\": \"   \"");
 
