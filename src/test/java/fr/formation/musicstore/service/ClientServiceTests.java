@@ -1,11 +1,13 @@
 package fr.formation.musicstore.service;
 
 import fr.formation.musicstore.dto.ClientDTO;
+import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.ClientMapper;
 import fr.formation.musicstore.repository.InMemoryClientRepository;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ClientServiceTests {
 
@@ -27,6 +29,13 @@ class ClientServiceTests {
         ClientDTO created = service.creer(client(null));
 
         assertThat(service.consulter(created.id())).isEqualTo(created);
+    }
+
+    @Test
+    void consulterAnUnknownClientFails() {
+        assertThatThrownBy(() -> service.consulter(99L))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("99");
     }
 
     private ClientDTO client(Long id) {
