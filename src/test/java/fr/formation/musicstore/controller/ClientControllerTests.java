@@ -97,4 +97,15 @@ class ClientControllerTests {
                 .andExpect(jsonPath("$.errors.email").exists());
         assertThat(repository.findAll()).hasSize(count);
     }
+
+    @Test
+    void invalidEmailIsRejected() throws Exception {
+        int count = repository.findAll().size();
+
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_CLIENT.replace("jean.dupont@example.com", "invalide")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email").exists());
+        assertThat(repository.findAll()).hasSize(count);
+    }
 }
