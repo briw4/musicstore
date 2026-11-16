@@ -1,5 +1,6 @@
 package fr.formation.musicstore.controller;
 
+import fr.formation.musicstore.repository.ClientRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,6 +34,9 @@ class ClientControllerTests {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private ClientRepository repository;
 
     @Test
     void createReadAndUpdateAClient() throws Exception {
@@ -78,5 +82,19 @@ class ClientControllerTests {
                 .andExpect(jsonPath("$.detail").value("Client introuvable : 9223372036854775807"));
         mvc.perform(put(missing).contentType(MediaType.APPLICATION_JSON).content(VALID_CLIENT))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void missingRequiredFieldsReturnsFieldErrorsWithoutSaving() throws Exception {
+        int count = repository.findAll().size();
+
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.errors.nom").exists())
+                .andExpect(jsonPath("$.errors.prenom").exists())
+                .andExpect(jsonPath("$.errors.email").exists());
+        assertThat(repository.findAll()).hasSize(count);
     }
 }
