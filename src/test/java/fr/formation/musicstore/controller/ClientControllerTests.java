@@ -12,6 +12,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -64,5 +65,18 @@ class ClientControllerTests {
         mvc.perform(get(location))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.telephone").value("0700000000"));
+    }
+
+    @Test
+    void missingClientReturnsAProblemDetail() throws Exception {
+        String missing = API + "/9223372036854775807";
+
+        mvc.perform(get(missing))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.detail").value("Client introuvable : 9223372036854775807"));
+        mvc.perform(put(missing).contentType(MediaType.APPLICATION_JSON).content(VALID_CLIENT))
+                .andExpect(status().isNotFound());
     }
 }
