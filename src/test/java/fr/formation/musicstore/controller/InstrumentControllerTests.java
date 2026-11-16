@@ -168,6 +168,14 @@ class InstrumentControllerTests {
         assertThat(repository.findAll()).isEmpty();
     }
 
+    @Test
+    void unknownTypeIsRejected() throws Exception {
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_INSTRUMENT.replace("GUITARE", "XYZ")))
+                .andExpect(status().isBadRequest());
+        assertThat(repository.findAll()).isEmpty();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"1.5", "2147483648"})
     void nonIntegerOrOverflowingStockIsRejected(String stock) throws Exception {
