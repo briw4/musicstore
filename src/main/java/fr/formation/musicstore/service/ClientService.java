@@ -24,6 +24,12 @@ public class ClientService {
                 .orElseThrow(() -> notFound(id));
     }
 
+    public ClientDTO consulter(Long id) {
+        return repository.findById(id)
+                .map(mapper::toDto)
+                .orElseThrow(() -> notFound(id));
+    }
+
     private ResourceNotFoundException notFound(Long id) {
         return new ResourceNotFoundException("Client introuvable : " + id);
     }
