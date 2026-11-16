@@ -12,7 +12,7 @@ public class Instrument {
     Long id;
     String nom;
     String marque;
-    String type;
+    TypeInstrument type;
     BigDecimal prix;
     int quantiteStock;
     String description;
