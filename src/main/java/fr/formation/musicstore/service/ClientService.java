@@ -1,6 +1,7 @@
 package fr.formation.musicstore.service;
 
 import fr.formation.musicstore.dto.ClientDTO;
+import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.ClientMapper;
 import fr.formation.musicstore.repository.ClientRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,5 +16,15 @@ public class ClientService {
 
     public ClientDTO creer(ClientDTO dto) {
         return mapper.toDto(repository.create(mapper.toEntity(dto)));
+    }
+
+    public ClientDTO modifier(Long id, ClientDTO dto) {
+        return repository.update(id, mapper.toEntity(dto))
+                .map(mapper::toDto)
+                .orElseThrow(() -> notFound(id));
+    }
+
+    private ResourceNotFoundException notFound(Long id) {
+        return new ResourceNotFoundException("Client introuvable : " + id);
     }
 }
