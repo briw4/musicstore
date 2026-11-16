@@ -1,5 +1,7 @@
 package fr.formation.musicstore.service;
 
+import java.util.List;
+
 import fr.formation.musicstore.dto.ClientDTO;
 import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.ClientMapper;
@@ -28,6 +30,10 @@ public class ClientService {
         return repository.findById(id)
                 .map(mapper::toDto)
                 .orElseThrow(() -> notFound(id));
+    }
+
+    public List<ClientDTO> consulterTous() {
+        return repository.findAll().stream().map(mapper::toDto).toList();
     }
 
     private ResourceNotFoundException notFound(Long id) {
