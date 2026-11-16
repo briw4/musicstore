@@ -22,6 +22,13 @@ class ClientServiceTests {
         assertThat(created).usingRecursiveComparison().ignoringFields("id").isEqualTo(input);
     }
 
+    @Test
+    void consulterReturnsTheClient() {
+        ClientDTO created = service.creer(client(null));
+
+        assertThat(service.consulter(created.id())).isEqualTo(created);
+    }
+
     private ClientDTO client(Long id) {
         return new ClientDTO(id, "Dupont", "Jean", "jean.dupont@example.com", "0601020304");
     }
