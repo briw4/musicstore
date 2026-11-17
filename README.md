@@ -12,7 +12,7 @@ Application Spring Boot pour le magasin de musique de M. Pierre Griffon, selon l
 
 - Java 21, Spring Boot 4.1.2, Maven Wrapper.
 - Spring Web MVC, Spring Validation, Spring Boot DevTools, Lombok.
-- Spring Data JPA et H2 pour la persistance des instruments.
+- Spring Data JPA et H2 pour la persistance des instruments et des clients.
 - Spring Boot Test pour les tests.
 
 La persistance utilise H2 embarque sur fichier. Spring Security et JWT seront introduits dans une etape separee.
@@ -53,9 +53,9 @@ L'API est accessible sous `/api/instruments`. Une reponse HTTP 404 sur `/` est n
 ## Base de donnees
 
 Executer les commandes depuis la racine du projet pour conserver le meme chemin de base.
-Le catalogue utilise `jdbc:h2:file:./data/musicstore`, avec les fichiers dans `data/`.
+Le catalogue et les clients utilisent `jdbc:h2:file:./data/musicstore`, avec les fichiers dans `data/`.
 H2 cree notamment `data/musicstore.mv.db`. Le dossier est ignore par Git.
-Les instruments restent disponibles apres l'arret et le redemarrage de l'application.
+Les instruments et les clients restent disponibles apres l'arret et le redemarrage de l'application.
 
 Le schema est gere par `spring.jpa.hibernate.ddl-auto=update` pour conserver les donnees entre les lancements.
 La configuration des connexions se trouve dans `src/main/resources/application.properties`.
@@ -67,10 +67,11 @@ $env:SPRING_DATASOURCE_URL = "jdbc:h2:file:./data/demo"
 ```
 
 Les tests Spring utilisent le profil `test` et une base H2 en memoire isolee par contexte.
-Le test de redemarrage utilise un fichier temporaire et verifie creation, modification et suppression entre quatre lancements.
+Les tests de redemarrage utilisent des fichiers temporaires et verifient les instruments et les clients entre plusieurs lancements.
+Ils couvrent aussi la recherche d'un client apres un changement d'adresse email.
 Les tests ne modifient pas la base locale `data/musicstore`.
 
-Les clients et les paniers restent en memoire a cette etape.
+Les paniers restent en memoire a cette etape.
 
 ## API instruments
 
@@ -122,7 +123,7 @@ Les erreurs utilisent le format `application/problem+json`. Les erreurs de valid
 }
 ```
 
-Les instruments sont stockes en base H2. Les clients et les paniers sont perdus au redemarrage de l'application.
+Les instruments et les clients sont stockes en base H2. Les paniers sont perdus au redemarrage de l'application.
 Les modifications simultanees detectees par le verrouillage optimiste retournent `409 Conflict`.
 
 ## API clients
@@ -131,6 +132,7 @@ Les modifications simultanees detectees par le verrouillage optimiste retournent
 | --- | --- | --- |
 | `GET` | `/api/clients` | Liste des clients, `200 OK` |
 | `GET` | `/api/clients/{id}` | Client, `200 OK` |
+| `GET` | `/api/clients/recherche?email=...` | Client retrouve par email, `200 OK` |
 | `POST` | `/api/clients` | Creation, `201 Created` avec en-tete `Location` |
 | `PUT` | `/api/clients/{id}` | Modification des informations, `200 OK` |
 
@@ -150,6 +152,20 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/clients/$($client.id)"
 
 Le meme corps JSON est utilise pour `PUT`. L'identifiant est genere par le serveur et ignore dans les corps des requetes.
 Le nom, le prenom et l'email sont obligatoires et ne peuvent pas etre blancs. L'email doit etre valide. Le telephone est facultatif.
+Chaque champ texte est limite a 255 caracteres, y compris le telephone lorsqu'il est renseigne.
+Les adresses email sont stockees en minuscules et sont uniques en base.
+La recherche ignore la casse. Une adresse deja attribuee a un autre client retourne `409 Conflict` a la creation comme a la modification.
+Un client peut conserver sa propre adresse lors d'une modification.
+
+Exemple de recherche par email sous PowerShell :
+
+```powershell
+$email = [uri]::EscapeDataString($client.email)
+Invoke-RestMethod -Uri "http://localhost:8080/api/clients/recherche?email=$email"
+```
+
+Le parametre `email` est obligatoire et doit contenir une adresse valide, sinon `400 Bad Request`.
+Une adresse inconnue retourne `404 Not Found`. Modifier une adresse rend la nouvelle adresse recherchable et libere l'ancienne.
 
 Un client inexistant retourne `404 Not Found`, y compris pour `PUT`.
 Les erreurs utilisent le meme format `application/problem+json` que pour les instruments.
@@ -208,7 +224,7 @@ Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
 | --- | --- |
 | `controller` | Exposer les routes REST |
 | `service` | Appliquer les regles metier |
-| `repository` | Persister les instruments via JPA et gerer les autres donnees en memoire |
+| `repository` | Persister les instruments et clients via JPA, et gerer les paniers en memoire |
 | `entity` | Representer Instrument, Client, Panier et Commande |
 | `dto` | Definir les donnees echangees par l'API |
 | `mapper` | Convertir manuellement les entites et DTO |
@@ -220,10 +236,12 @@ Le test initial verifie que le contexte Spring demarre.
 Les tests instruments, clients et paniers couvrent les repositories en memoire, les services et les routes REST avec validation et gestion des erreurs.
 Les tests paniers verifient aussi les totaux decimaux, les limites de stock et les ajouts concurrents.
 Les tests JPA verifient les operations en base, la precision des prix, les textes longs et le verrouillage optimiste.
+Les tests clients couvrent aussi l'unicite des emails, les recherches sans distinction de casse et le retour arriere des mises a jour refusees.
 `Instrument` reste un objet metier immuable. `InstrumentJpaEntity` et son mapper portent la representation JPA.
-Le repository d'instruments en memoire est conserve uniquement dans les sources de test.
+`Client` reste egalement immuable; `ClientJpaEntity` et son mapper portent sa representation JPA.
+Les repositories d'instruments et clients en memoire sont conserves uniquement dans les sources de test.
 
 ## Etat actuel
 
-Initialisation, instruments, clients et paniers implementes, avec persistance JPA/H2 des instruments.
-Les commandes, la persistance des clients et la securite seront ajoutees dans les prochaines etapes.
+Initialisation, instruments, clients et paniers implementes, avec persistance JPA/H2 des instruments et des clients.
+Les commandes et la securite seront ajoutees dans les prochaines etapes.
