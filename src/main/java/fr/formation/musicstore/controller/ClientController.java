@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
+@PreAuthorize("hasRole('ADMIN')")
 @RequestMapping("/api/clients")
 @RequiredArgsConstructor
 public class ClientController {
@@ -39,6 +41,7 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@ownership.client(#id, authentication)")
     public ClientDTO consulter(@PathVariable Long id) {
         return service.consulter(id);
     }
@@ -52,6 +55,7 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@ownership.client(#id, authentication)")
     public ClientDTO modifier(@PathVariable Long id, @Valid @RequestBody ClientDTO dto) {
         return service.modifier(id, dto);
     }

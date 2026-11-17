@@ -15,6 +15,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -65,6 +66,7 @@ public class InstrumentController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InstrumentDTO> ajouter(@Valid @RequestBody InstrumentDTO dto) {
         InstrumentDTO created = service.ajouter(dto);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -73,11 +75,13 @@ public class InstrumentController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public InstrumentDTO modifier(@PathVariable Long id, @Valid @RequestBody InstrumentDTO dto) {
         return service.modifier(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         service.supprimer(id);
         return ResponseEntity.noContent().build();
