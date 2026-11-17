@@ -5,6 +5,8 @@ import fr.formation.musicstore.entity.*;
 import fr.formation.musicstore.repository.InstrumentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -49,6 +51,18 @@ class CatalogueControllerTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.contenu[0].prix").value(20.00));
         mvc.perform(get("/api/instruments/catalogue").param("page", "999"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.contenu").isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"taille,0", "taille,101", "page,-1", "page,1000001", "tri,version",
+            "direction,SIDEWAYS", "minimum,-1", "seuil,-1", "type,UNKNOWN"})
+    void invalidFiltersAndSortFieldsReturnBadRequest(String parameter, String value) throws Exception {
+        mvc.perform(get("/api/instruments/catalogue").param(parameter, value)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void blankBrandsAreNotTreatedAsAnUnfilteredCatalogue() throws Exception {
+        mvc.perform(get("/api/instruments/catalogue").param("marque", " ")).andExpect(status().isBadRequest());
     }
 
     private void create(String marque, TypeInstrument type, String prix, int stock) {
