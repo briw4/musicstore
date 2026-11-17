@@ -13,6 +13,6 @@ export class HomeComponent {
   protected readonly modules = [
     { name: 'Catalogue', icon: 'catalogue', description: 'Les instruments, leurs prix et les stocks disponibles.', tone: 'blue' },
     { name: 'Commandes', icon: 'orders', description: 'Le suivi des achats, du panier à la livraison.', tone: 'peach' },
-    { name: 'Clients', icon: 'clients', description: 'Les coordonnées et l’historique de vos clients.', tone: 'green' },
+    { name: 'Mon compte', icon: 'clients', description: 'Vos coordonnées et votre espace personnel.', tone: 'green' },
   ] as const;
 }

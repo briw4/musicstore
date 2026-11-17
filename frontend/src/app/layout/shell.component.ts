@@ -7,6 +7,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { map } from 'rxjs';
 import { IconComponent } from '../shared/icon.component';
+import { AuthService } from '../core/auth.service';
 
 @Component({
   selector: 'app-shell',
@@ -16,13 +17,12 @@ import { IconComponent } from '../shared/icon.component';
   styleUrl: './shell.component.scss',
 })
 export class ShellComponent {
+  protected readonly auth = inject(AuthService);
   protected readonly isMobile = toSignal(inject(BreakpointObserver)
     .observe('(max-width: 899px)').pipe(map((state) => state.matches)),
     { initialValue: false });
   protected readonly mobileOpen = signal(false);
   protected readonly upcoming = [
     { label: 'Commandes', icon: 'orders' },
-    { label: 'Clients', icon: 'clients' },
-    { label: 'Statistiques', icon: 'chart' },
   ] as const;
 }

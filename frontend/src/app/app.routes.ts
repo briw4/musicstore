@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { ShellComponent } from './layout/shell.component';
+import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -16,6 +17,18 @@ export const routes: Routes = [
       {
         path: 'instruments/:id', title: 'Instrument | Music Store',
         loadComponent: () => import('./pages/catalogue/instrument.component').then((m) => m.InstrumentComponent),
+      },
+      {
+        path: 'connexion', title: 'Connexion | Music Store',
+        loadComponent: () => import('./pages/account/auth.component').then((m) => m.AuthComponent),
+      },
+      {
+        path: 'inscription', title: 'Créer un compte | Music Store', data: { register: true },
+        loadComponent: () => import('./pages/account/auth.component').then((m) => m.AuthComponent),
+      },
+      {
+        path: 'compte', title: 'Mon compte | Music Store', canActivate: [authGuard],
+        loadComponent: () => import('./pages/account/profile.component').then((m) => m.ProfileComponent),
       },
       {
         path: '**', title: 'Page introuvable | Music Store',
