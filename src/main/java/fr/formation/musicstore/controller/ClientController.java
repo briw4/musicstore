@@ -6,6 +6,9 @@ import java.util.List;
 import fr.formation.musicstore.dto.ClientDTO;
 import fr.formation.musicstore.service.ClientService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -27,6 +31,11 @@ public class ClientController {
     @GetMapping
     public List<ClientDTO> consulterTous() {
         return service.consulterTous();
+    }
+
+    @GetMapping("/recherche")
+    public ClientDTO consulterParEmail(@RequestParam @NotBlank @Email @Size(max = 255) String email) {
+        return service.consulterParEmail(email);
     }
 
     @GetMapping("/{id}")

@@ -1,6 +1,7 @@
 package fr.formation.musicstore.service;
 
 import fr.formation.musicstore.dto.ClientDTO;
+import fr.formation.musicstore.exception.BusinessException;
 import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.ClientMapper;
 import fr.formation.musicstore.repository.InMemoryClientRepository;
@@ -36,6 +37,36 @@ class ClientServiceTests {
         assertThatThrownBy(() -> service.consulter(99L))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("99");
+    }
+
+    @Test
+    void consulterParEmailIgnoresCaseAndRejectsAnUnknownEmail() {
+        var created = service.creer(client(null));
+
+        assertThat(service.consulterParEmail("JEAN.DUPONT@EXAMPLE.COM")).isEqualTo(created);
+        assertThatThrownBy(() -> service.consulterParEmail("missing@example.com"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void duplicateEmailsCannotCreateOrOverwriteAnotherClient() {
+        var first = service.creer(client(null));
+        var second = service.creer(new ClientDTO(null, "Martin", "Alice", "alice@example.com", null));
+
+        assertThatThrownBy(() -> service.creer(client(null))).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> service.modifier(second.id(), client(null)))
+                .isInstanceOf(BusinessException.class);
+        assertThat(service.consulter(second.id())).isEqualTo(second);
+        assertThat(service.modifier(first.id(), client(null))).isEqualTo(first);
+        assertThat(service.consulterTous()).containsExactly(first, second);
+    }
+
+    @Test
+    void updatingAMissingClientReturnsNotFoundEvenIfTheEmailIsTaken() {
+        service.creer(client(null));
+
+        assertThatThrownBy(() -> service.modifier(Long.MAX_VALUE, client(null)))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     private ClientDTO client(Long id) {
