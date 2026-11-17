@@ -15,7 +15,7 @@ Application Spring Boot pour le magasin de musique de M. Pierre Griffon.
 - Spring Data JPA et H2 pour la persistance des instruments et des clients.
 - Spring Boot Test pour les tests.
 
-La persistance utilise H2 embarque sur fichier. Spring Security et JWT seront introduits dans une etape separee.
+La persistance utilise H2 embarque sur fichier. Spring Security protege les ressources avec des JWT et les roles CLIENT/ADMIN.
 
 ## Verification
 
@@ -73,6 +73,36 @@ Les tests ne modifient pas la base locale `data/musicstore`.
 
 Les paniers restent en memoire a cette etape.
 
+## Demarrage avec un administrateur
+
+Au premier lancement, configurer les identifiants de l'administrateur dans le terminal qui lance le serveur :
+
+```powershell
+$env:MUSICSTORE_ADMIN_EMAIL = "admin@musicstore.example"
+$secure = Read-Host "Mot de passe administrateur (12 a 128 caracteres)" -AsSecureString
+$env:MUSICSTORE_ADMIN_PASSWORD = [Net.NetworkCredential]::new("", $secure).Password
+$bytes = New-Object byte[] 48
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:MUSICSTORE_JWT_SECRET = [Convert]::ToBase64String($bytes)
+.\mvnw.cmd spring-boot:run
+```
+
+Conserver la meme valeur `MUSICSTORE_JWT_SECRET` dans l'environnement du serveur pour les prochains lancements.
+La cle configuree doit contenir au moins 32 octets. Sans cle configuree, une cle aleatoire est generee au demarrage et les anciens jetons expirent au redemarrage.
+Les mots de passe sont haches avec PBKDF2 et un sel aleatoire; ils ne sont pas stockes en clair.
+Les variables administrateur servent uniquement a creer le compte initial. Elles ne changent pas le mot de passe d'un compte existant.
+Un compte CLIENT existant ne peut pas etre promu par cet amorcage.
+
+Connexion et preparation des en-tetes utilises par les exemples de gestion :
+
+```powershell
+$body = @{ email = $env:MUSICSTORE_ADMIN_EMAIL; password = $env:MUSICSTORE_ADMIN_PASSWORD } | ConvertTo-Json
+$session = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/auth/connexion" -ContentType "application/json" -Body $body
+$headers = @{ Authorization = "Bearer $($session.accessToken)" }
+```
+
 ## API instruments
 
 | Methode | Route | Resultat |
@@ -95,7 +125,7 @@ $body = @{
     description = "Guitare pour debutant"
 } | ConvertTo-Json
 
-$instrument = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/instruments" -ContentType "application/json" -Body $body
+$instrument = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/instruments" -Headers $headers -ContentType "application/json" -Body $body
 Invoke-RestMethod -Uri "http://localhost:8080/api/instruments/$($instrument.id)"
 ```
 
@@ -180,8 +210,8 @@ $body = @{
     telephone = "0601020304"
 } | ConvertTo-Json
 
-$client = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/clients" -ContentType "application/json" -Body $body
-Invoke-RestMethod -Uri "http://localhost:8080/api/clients/$($client.id)"
+$client = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/clients" -Headers $headers -ContentType "application/json" -Body $body
+Invoke-RestMethod -Uri "http://localhost:8080/api/clients/$($client.id)" -Headers $headers
 ```
 
 Le meme corps JSON est utilise pour `PUT`. L'identifiant est genere par le serveur et ignore dans les corps des requetes.
@@ -195,7 +225,7 @@ Exemple de recherche par email sous PowerShell :
 
 ```powershell
 $email = [uri]::EscapeDataString($client.email)
-Invoke-RestMethod -Uri "http://localhost:8080/api/clients/recherche?email=$email"
+Invoke-RestMethod -Uri "http://localhost:8080/api/clients/recherche?email=$email" -Headers $headers
 ```
 
 Le parametre `email` est obligatoire et doit contenir une adresse valide, sinon `400 Bad Request`.
@@ -242,7 +272,7 @@ Ajouter a nouveau le meme instrument actualise toutes les unites de cette ligne 
 Les montants utilisent `BigDecimal`; un panier vide a un total de zero.
 
 L'ajout au panier ne reserve pas le stock et ne modifie pas le catalogue.
-La future creation de commandes devra revalider les prix et le stock.
+La creation des commandes revalide les prix et le stock avant de les figer dans la commande.
 Le retrait supprime toute la ligne, meme si l'instrument a ete supprime du catalogue depuis son ajout.
 
 Les donnees invalides retournent `400 Bad Request`.
