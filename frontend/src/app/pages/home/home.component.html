@@ -5,16 +5,16 @@
 <section class="welcome surface" aria-labelledby="welcome-title">
   <div class="welcome-copy">
     <span class="welcome-icon"><app-icon name="music" /></span>
-    <h2 id="welcome-title">La passion de la musique.<br>Le sens du service.</h2>
-    <p>Du choix d’un instrument au suivi d’une commande, retrouvez les outils de votre magasin au même endroit.</p>
+    <h2 id="welcome-title">Votre prochain instrument<br>vous attend.</h2>
+    <p>Guitares, pianos, batteries et accessoires : découvrez le catalogue et trouvez votre son.</p>
     <span class="welcome-signature">À chaque musicien, son instrument.</span>
     <a mat-flat-button routerLink="/catalogue" class="catalogue-action">Découvrir les instruments</a>
   </div>
-  <img class="welcome-art" src="instruments.svg" alt="Une guitare acoustique accompagnée de notes de musique" width="430" height="320">
+  <img class="welcome-art" src="/images/instruments/yamaha-stage-custom.jpg" alt="Batterie Yamaha Stage Custom" width="430" height="320">
 </section>
 <section class="modules" aria-labelledby="modules-title">
   <div class="section-heading">
-    <h2 id="modules-title">Votre magasin, en trois espaces</h2>
+    <h2 id="modules-title">Tout pour votre musique</h2>
     <span>Choisir, commander, jouer</span>
   </div>
   <div class="module-grid">
@@ -25,7 +25,7 @@
         <p>{{ module.description }}</p>
         @if (module.name === 'Catalogue') { <a mat-button routerLink="/catalogue">Voir les instruments</a> }
         @else if (module.name === 'Mon compte') { <a mat-button routerLink="/compte">Mon compte</a> }
-        @else { <span class="coming-soon">À venir</span> }
+        @else { <a mat-button routerLink="/commandes">Mes commandes</a> }
       </article>
     }
   </div>

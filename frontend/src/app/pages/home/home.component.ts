@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 export class HomeComponent {
   protected readonly modules = [
     { name: 'Catalogue', icon: 'catalogue', description: 'Les instruments, leurs prix et les stocks disponibles.', tone: 'blue' },
-    { name: 'Commandes', icon: 'orders', description: 'Le suivi des achats, du panier à la livraison.', tone: 'peach' },
+    { name: 'Commandes', icon: 'orders', description: 'Vos achats et leur état d’avancement, à tout moment.', tone: 'peach' },
     { name: 'Mon compte', icon: 'clients', description: 'Vos coordonnées et votre espace personnel.', tone: 'green' },
   ] as const;
 }
