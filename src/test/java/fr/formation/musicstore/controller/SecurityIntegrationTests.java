@@ -1,6 +1,8 @@
 package fr.formation.musicstore.controller;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 import com.jayway.jsonpath.JsonPath;
 import fr.formation.musicstore.entity.*;
 import fr.formation.musicstore.repository.*;
@@ -11,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,6 +33,7 @@ class SecurityIntegrationTests {
     @Autowired private SpringDataClientRepository clients;
     @Autowired private InstrumentRepository instruments;
     @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private JwtEncoder jwtEncoder;
     private Session first;
     private Session second;
     private Long instrumentId;
@@ -116,6 +121,45 @@ class SecurityIntegrationTests {
                 .andExpect(status().isForbidden());
         mvc.perform(patch("/api/commandes/" + orderId + "/statut").header("Authorization", bearer(first))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"statut\":\"EXPEDIEE\"}")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminTokensAuthorizeManagementWhileClientTokensRemainRestricted() throws Exception {
+        mvc.perform(get("/api/statistiques/catalogue").header("Authorization", bearer(first)))
+                .andExpect(status().isForbidden());
+        var compte = comptes.findByClientEmail("first@example.com").orElseThrow();
+        compte.setRole(Role.ADMIN);
+        comptes.saveAndFlush(compte);
+        String login = mvc.perform(post("/api/auth/connexion").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"first@example.com\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"))
+                .andReturn().getResponse().getContentAsString();
+        String admin = "Bearer " + JsonPath.read(login, "$.accessToken");
+        mvc.perform(get("/api/clients").header("Authorization", admin)).andExpect(status().isOk());
+        mvc.perform(get("/api/clients/" + second.clientId()).header("Authorization", admin)).andExpect(status().isOk());
+        mvc.perform(get("/api/statistiques/catalogue").header("Authorization", admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.valeurStock").value(30.30));
+        mvc.perform(get("/api/commandes").header("Authorization", admin)).andExpect(status().isOk());
+        mvc.perform(post("/api/instruments").header("Authorization", bearer(second))
+                .contentType(MediaType.APPLICATION_JSON).content("{}" )).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void invalidExpiredWrongIssuerAndWrongAudienceTokensAreRejected() throws Exception {
+        mvc.perform(get("/api/clients").header("Authorization", "Bearer invalid")).andExpect(status().isUnauthorized());
+        String[] parts = first.token().split("\\.");
+        mvc.perform(get("/api/clients").header("Authorization", "Bearer " + parts[0] + ".e30." + parts[2]))
+                .andExpect(status().isUnauthorized());
+        for (int scenario = 0; scenario < 3; scenario++) {
+            var now = Instant.now();
+            var claims = JwtClaimsSet.builder().issuer(scenario == 0 ? "other" : "musicstore")
+                    .audience(List.of(scenario == 1 ? "other" : "musicstore-api")).subject("1")
+                    .issuedAt(now.minusSeconds(7200)).expiresAt(scenario == 2 ? now.minusSeconds(3600) : now.plusSeconds(600))
+                    .claim("roles", List.of("ADMIN")).claim("clientId", first.clientId()).build();
+            String token = jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                    .getTokenValue();
+            mvc.perform(get("/api/clients").header("Authorization", "Bearer " + token)).andExpect(status().isUnauthorized());
+        }
     }
 
     private Session inscrire(String email) throws Exception {

@@ -32,6 +32,12 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/api/auth/inscription", "/api/auth/connexion").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/instruments/**", "/api/clients").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/instruments/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/instruments/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/commandes/**").hasRole("ADMIN")
+                        .requestMatchers("/api/statistiques/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/clients", "/api/clients/recherche", "/api/commandes").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/instruments/**", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll().anyRequest().authenticated())
