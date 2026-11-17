@@ -38,7 +38,13 @@ public class JwtConfiguration {
     public JwtDecoder jwtDecoder(SecretKey jwtKey) {
         var decoder = NimbusJwtDecoder.withSecretKey(jwtKey).macAlgorithm(MacAlgorithm.HS256).build();
         var audience = new JwtClaimValidator<List<String>>("aud", values -> values != null && values.contains("musicstore-api"));
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer("musicstore"), audience));
+        var expiration = new JwtClaimValidator<Object>("exp", value -> value != null);
+        var subject = new JwtClaimValidator<String>("sub", value -> value != null && value.matches("[1-9][0-9]*"));
+        var client = new JwtClaimValidator<Object>("clientId", value -> value instanceof Number number && number.longValue() > 0);
+        var roles = new JwtClaimValidator<Object>("roles", value -> value instanceof List<?> list && !list.isEmpty()
+                && list.stream().allMatch(role -> "CLIENT".equals(role) || "ADMIN".equals(role)));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer("musicstore"),
+                audience, expiration, subject, client, roles));
         return decoder;
     }
 

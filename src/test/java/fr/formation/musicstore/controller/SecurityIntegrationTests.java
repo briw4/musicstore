@@ -196,6 +196,19 @@ class SecurityIntegrationTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("second@example.com"));
     }
 
+    @Test
+    void tokensMustContainAnExpiryAndStructuredRoles() throws Exception {
+        for (int scenario = 0; scenario < 3; scenario++) {
+            var builder = JwtClaimsSet.builder().issuer("musicstore").audience(List.of("musicstore-api"))
+                    .subject("1").issuedAt(Instant.now()).claim("clientId", first.clientId());
+            if (scenario != 0) builder.expiresAt(Instant.now().plusSeconds(600));
+            if (scenario != 1) builder.claim("roles", scenario == 2 ? "ADMIN" : List.of("ADMIN"));
+            String token = jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), builder.build()))
+                    .getTokenValue();
+            mvc.perform(get("/api/clients").header("Authorization", "Bearer " + token)).andExpect(status().isUnauthorized());
+        }
+    }
+
     private Session inscrire(String email) throws Exception {
         String body = "{\"client\":{\"nom\":\"Nom\",\"prenom\":\"Prenom\",\"email\":\"" + email
                 + "\"},\"password\":\"" + PASSWORD + "\"}";
