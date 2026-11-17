@@ -5,10 +5,14 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:musicstore-test-${random.uuid};DB_CLOSE_DELAY=-1")
 @ActiveProfiles("test")
@@ -19,6 +23,8 @@ class JpaClientRepositoryTests {
     private ClientRepository repository;
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private SpringDataClientRepository records;
 
     @Test
     void createGeneratesAnIdAndReadsAllFieldsFromTheDatabase() {
@@ -69,6 +75,55 @@ class JpaClientRepositoryTests {
         assertThat(created.getEmail()).isEqualTo("jean.dupont@example.com");
         assertThat(created).usingRecursiveComparison().ignoringFields("id", "email").isEqualTo(input);
         assertThat(repository.findAll()).containsExactly(created, second);
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void databaseRejectsDuplicateEmailsWithoutRelyingOnTheService() {
+        Client created = repository.create(client());
+        try {
+            assertThatThrownBy(() -> repository.create(client().withEmail("JEAN.DUPONT@EXAMPLE.COM")))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            assertThat(repository.findByEmail(created.getEmail())).contains(created);
+            assertThat(repository.findAll()).containsExactly(created);
+        } finally {
+            records.deleteById(created.getId());
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void duplicateEmailUpdateRollsBackEveryChangedField() {
+        Client first = repository.create(client());
+        Client second = repository.create(client().withEmail("second@example.com"));
+        try {
+            assertThatThrownBy(() -> repository.update(second.getId(), client().withNom("Wrong")))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            assertThat(repository.findById(first.getId())).contains(first);
+            assertThat(repository.findById(second.getId())).contains(second);
+        } finally {
+            records.deleteById(first.getId());
+            records.deleteById(second.getId());
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void staleWritesCannotOverwriteANewerClientVersion() {
+        Client created = repository.create(client());
+        try {
+            var first = records.findById(created.getId()).orElseThrow();
+            var stale = records.findById(created.getId()).orElseThrow();
+            first.setTelephone("0700000000");
+            records.saveAndFlush(first);
+            stale.setTelephone("0800000000");
+
+            assertThatThrownBy(() -> records.saveAndFlush(stale))
+                    .isInstanceOf(ObjectOptimisticLockingFailureException.class);
+            assertThat(repository.findById(created.getId()).orElseThrow().getTelephone()).isEqualTo("0700000000");
+        } finally {
+            records.deleteById(created.getId());
+        }
     }
 
     private Client client() {
