@@ -71,6 +71,17 @@ public class PanierService {
         return mapper.toDto(updated);
     }
 
+    public PanierDTO retirerInstrument(Long id, Long instrumentId) {
+        Panier updated = repository.update(id, panier -> {
+            var articles = new ArrayList<>(panier.getArticles());
+            if (!articles.removeIf(ligne -> ligne.instrument().getId().equals(instrumentId))) {
+                throw new ResourceNotFoundException("Instrument absent du panier : " + instrumentId);
+            }
+            return panier.withArticles(articles);
+        }).orElseThrow(() -> new ResourceNotFoundException("Panier introuvable : " + id));
+        return mapper.toDto(updated);
+    }
+
     private Panier trouver(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable : " + id));
