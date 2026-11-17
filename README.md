@@ -58,6 +58,7 @@ H2 cree notamment `data/musicstore.mv.db`. Le dossier est ignore par Git.
 Les instruments et les clients restent disponibles apres l'arret et le redemarrage de l'application.
 
 Le schema est gere par `spring.jpa.hibernate.ddl-auto=update` pour conserver les donnees entre les lancements.
+Les connexions appliquent `SET WRITE_DELAY 0` pour ecrire les validations H2 sans delai, y compris avec une URL personnalisee.
 La configuration des connexions se trouve dans `src/main/resources/application.properties`.
 Pour utiliser un autre fichier, definir `SPRING_DATASOURCE_URL`, par exemple sous PowerShell :
 
@@ -90,15 +91,17 @@ $env:MUSICSTORE_JWT_SECRET = [Convert]::ToBase64String($bytes)
 ```
 
 Conserver la meme valeur `MUSICSTORE_JWT_SECRET` dans l'environnement du serveur pour les prochains lancements.
-La cle configuree doit contenir au moins 32 octets. Sans cle configuree, une cle aleatoire est generee au demarrage et les anciens jetons expirent au redemarrage.
+La cle configuree doit contenir au moins 32 octets. Sans cle configuree, une cle aleatoire est generee au demarrage et les anciens jetons sont invalides au redemarrage.
 Les mots de passe sont haches avec PBKDF2 et un sel aleatoire; ils ne sont pas stockes en clair.
 Les variables administrateur servent uniquement a creer le compte initial. Elles ne changent pas le mot de passe d'un compte existant.
 Un compte CLIENT existant ne peut pas etre promu par cet amorcage.
 
-Connexion et preparation des en-tetes utilises par les exemples de gestion :
+Dans un second terminal, se connecter et preparer les en-tetes utilises par les exemples de gestion :
 
 ```powershell
-$body = @{ email = $env:MUSICSTORE_ADMIN_EMAIL; password = $env:MUSICSTORE_ADMIN_PASSWORD } | ConvertTo-Json
+$loginEmail = Read-Host "Email administrateur"
+$loginSecret = Read-Host "Mot de passe administrateur" -AsSecureString
+$body = @{ email = $loginEmail; password = [Net.NetworkCredential]::new("", $loginSecret).Password } | ConvertTo-Json
 $session = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/auth/connexion" -ContentType "application/json" -Body $body
 $headers = @{ Authorization = "Bearer $($session.accessToken)" }
 ```
