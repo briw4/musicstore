@@ -36,6 +36,10 @@ class InstrumentRestartTests {
         try (var application = start(databaseUrl)) {
             var repository = application.getBean(InstrumentRepository.class);
             assertThat(repository.findById(created.getId())).contains(created);
+            assertThat(repository.findByMarque("FENDER")).containsExactly(created);
+            assertThat(repository.findByType(TypeInstrument.GUITARE)).containsExactly(created);
+            assertThat(repository.findByPrixGreaterThan(new BigDecimal("1298.99"))).containsExactly(created);
+            assertThat(repository.findByQuantiteStockLessThan(5)).containsExactly(created);
             updated = repository.update(created.getId(), created.withPrix(new BigDecimal("1399.50"))
                     .withQuantiteStock(2)).orElseThrow();
         }
@@ -49,6 +53,7 @@ class InstrumentRestartTests {
         try (var application = start(databaseUrl)) {
             var repository = application.getBean(InstrumentRepository.class);
             assertThat(repository.findById(created.getId())).isEmpty();
+            assertThat(repository.findByMarque("Fender")).isEmpty();
             assertThat(repository.create(created).getId()).isGreaterThan(created.getId());
         }
     }
