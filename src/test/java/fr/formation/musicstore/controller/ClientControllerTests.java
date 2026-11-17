@@ -4,6 +4,8 @@ import fr.formation.musicstore.repository.ClientRepository;
 import fr.formation.musicstore.repository.SpringDataClientRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -159,6 +161,42 @@ class ClientControllerTests {
                         .content(VALID_CLIENT.replace("jean.dupont@example.com", "JEAN.DUPONT@EXAMPLE.COM")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("jean.dupont@example.com"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", "invalid", "a@"})
+    void invalidLookupAddressesReturnBadRequest(String email) throws Exception {
+        mvc.perform(get(API + "/recherche").param("email", email)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void lookupRequiresAnEmailParameter() throws Exception {
+        mvc.perform(get(API + "/recherche")).andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"nom", "prenom", "email", "telephone"})
+    void oversizedFieldsAreRejectedBeforeWritingToTheDatabase(String field) throws Exception {
+        String body = VALID_CLIENT.replaceAll("\"" + field + "\": \"[^\"]*\"",
+                "\"" + field + "\": \"" + "a".repeat(256) + "\"");
+
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors." + field).exists());
+        assertThat(repository.findAll()).isEmpty();
+    }
+
+    @Test
+    void changedEmailRemainsSearchableAndTheOldAddressIsRemoved() throws Exception {
+        String location = creerClient(VALID_CLIENT);
+        String updated = VALID_CLIENT.replace("jean.dupont@example.com", "new@example.com");
+        mvc.perform(put(location).contentType(MediaType.APPLICATION_JSON).content(updated))
+                .andExpect(status().isOk());
+
+        mvc.perform(get(API + "/recherche").param("email", "jean.dupont@example.com"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(API + "/recherche").param("email", "NEW@EXAMPLE.COM"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("new@example.com"));
     }
 
     private String creerClient(String body) throws Exception {
