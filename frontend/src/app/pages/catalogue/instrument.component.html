@@ -1,0 +1,27 @@
+<a class="back-link" routerLink="/catalogue">Retour au catalogue</a>
+@if (state(); as state) {
+  @if (state.loading) { <p class="notice" role="status">Chargement de l'instrument…</p> }
+  @else if (state.error) {
+    <section class="notice surface" role="alert"><h1>Instrument indisponible</h1><p>{{ state.error }}</p>
+      <a mat-flat-button routerLink="/catalogue">Voir les instruments</a></section>
+  } @else if (state.instrument; as instrument) {
+    <article class="instrument-detail surface">
+      <div class="detail-photo"><app-product-image [instrument]="instrument" [eager]="true" /></div>
+      <div class="detail-copy">
+        <span class="detail-family">{{ typeLabel(instrument.type) }}</span>
+        <p class="detail-brand">{{ instrument.marque }}</p><h1>{{ instrument.nom }}</h1>
+        <p class="detail-price">{{ instrument.prix | currency:'EUR':'symbol':'1.2-2':'fr' }}</p>
+        <p class="stock" [class.sold-out]="!instrument.quantiteStock">
+          {{ instrument.quantiteStock ? 'En stock : ' + instrument.quantiteStock + ' disponible(s)' : 'Actuellement indisponible' }}
+        </p>
+        @if (instrument.description && instrument.description !== 'Catalogue initial') {
+          <p class="detail-description">{{ instrument.description }}</p>
+        }
+        <dl><div><dt>Marque</dt><dd>{{ instrument.marque }}</dd></div>
+          <div><dt>Famille</dt><dd>{{ typeLabel(instrument.type) }}</dd></div>
+          <div><dt>Référence magasin</dt><dd>#{{ instrument.id }}</dd></div></dl>
+        <p class="photo-note">Visuel du modèle ou d'une variante de la gamme.</p>
+      </div>
+    </article>
+  }
+}
