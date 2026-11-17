@@ -70,4 +70,35 @@ class CatalogueControllerTests {
     private void create(String marque, TypeInstrument type, String prix, int stock) {
         instruments.create(new Instrument(null, "Produit", marque, type, new BigDecimal(prix), stock, null));
     }
+
+    @Test
+    void textSearchMatchesNameOrBrandWithoutCaseSensitivity() throws Exception {
+        mvc.perform(get("/api/instruments/catalogue").param("recherche", " fEnD "))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(3));
+        mvc.perform(get("/api/instruments/catalogue").param("recherche", "produ"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(4));
+    }
+
+    @Test
+    void priceCeilingIsInclusiveAndAvailableMeansStrictlyPositiveStock() throws Exception {
+        mvc.perform(get("/api/instruments/catalogue").param("recherche", "produit")
+                        .param("maximum", "30.00").param("disponible", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2));
+        mvc.perform(get("/api/instruments/catalogue").param("maximum", "30.00"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(3));
+        mvc.perform(get("/api/instruments/catalogue").param("maximum", "-1"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/instruments/catalogue").param("recherche", "x".repeat(256)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void searchTreatsSqlWildcardCharactersAsLiteralText() throws Exception {
+        instruments.create(new Instrument(null, "100%_!", "Special", TypeInstrument.ACCESSOIRE,
+                new BigDecimal("5.00"), 1, null));
+        for (String recherche : new String[]{"%", "_", "!"}) {
+            mvc.perform(get("/api/instruments/catalogue").param("recherche", recherche))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
+        }
+    }
 }

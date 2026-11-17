@@ -13,5 +13,8 @@ public record RechercheCatalogueDTO(
         @PositiveOrZero @Max(1000000) Integer page,
         @Min(1) @Max(100) Integer taille,
         @Pattern(regexp = "id|nom|marque|prix|quantiteStock") String tri,
-        Sort.Direction direction) {
+        Sort.Direction direction,
+        @Size(max = 255) String recherche,
+        @DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal maximum,
+        Boolean disponible) {
 }
