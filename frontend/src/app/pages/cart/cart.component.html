@@ -1,0 +1,47 @@
+<h1>Mon panier</h1>
+<p class="cart-intro">Les prix et la disponibilité sont vérifiés à la validation de votre commande.</p>
+@if (error()) {
+  <div class="notice surface" role="alert"><p>{{ error() }}</p>
+    @if (uncertain()) { <a mat-flat-button routerLink="/commandes">Vérifier mes commandes</a> }
+    <button mat-button [disabled]="cart.busy()" (click)="load()">Actualiser le panier</button></div>
+}
+@if (cart.cart(); as basket) {
+  @if (basket.articles.length) {
+    <div class="basket-layout">
+      <section aria-label="Articles du panier" class="basket-lines">
+        @for (line of basket.articles; track line.instrument.id) {
+          <article class="basket-line surface">
+            <a class="line-photo" [routerLink]="['/instruments', line.instrument.id]"><app-product-image [instrument]="line.instrument" /></a>
+            <div class="line-copy"><span>{{ line.instrument.marque }}</span>
+              <h2><a [routerLink]="['/instruments', line.instrument.id]">{{ line.instrument.nom }}</a></h2>
+              <p>{{ line.instrument.prix | currency:'EUR':'symbol':'1.2-2':'fr' }} l'unité</p>
+              <div class="quantity-control" [attr.aria-label]="'Quantité de ' + line.instrument.nom">
+                <button mat-icon-button [attr.aria-label]="'Diminuer ' + line.instrument.nom" [disabled]="cart.busy() || line.quantite <= 1"
+                  (click)="quantity(line.instrument.id, line.quantite - 1)">−</button>
+                <span aria-live="polite">{{ line.quantite }}</span>
+                <button mat-icon-button [attr.aria-label]="'Augmenter ' + line.instrument.nom" [disabled]="cart.busy() || line.quantite >= line.instrument.quantiteStock"
+                  (click)="quantity(line.instrument.id, line.quantite + 1)">+</button>
+              </div>
+            </div>
+            <div class="line-total"><strong>{{ line.sousTotal | currency:'EUR':'symbol':'1.2-2':'fr' }}</strong>
+              <button mat-button [disabled]="cart.busy()" (click)="remove(line.instrument.id)" [attr.aria-label]="'Retirer ' + line.instrument.nom">Retirer</button></div>
+          </article>
+        }
+      </section>
+      <aside class="summary surface" aria-label="Récapitulatif du panier">
+        <h2>Votre commande</h2><p>{{ cart.count() }} article{{ cart.count() > 1 ? 's' : '' }}</p>
+        <div class="summary-total"><span>Total</span><strong>{{ basket.montantTotal | currency:'EUR':'symbol':'1.2-2':'fr' }}</strong></div>
+        @if (confirming()) {
+          <p role="status">Confirmer cette commande pour le montant indiqué ?</p>
+          <button mat-flat-button [disabled]="cart.busy()" (click)="checkout()">Confirmer ma commande</button>
+          <button mat-button [disabled]="cart.busy()" (click)="cancelConfirmation()">Revenir au panier</button>
+        } @else { <button mat-flat-button [disabled]="cart.busy() || uncertain()" (click)="checkout()">Passer commande</button> }
+        <a mat-button routerLink="/catalogue">Continuer mes achats</a>
+        <p class="summary-note">Les articles ne sont pas réservés avant la validation.</p>
+      </aside>
+    </div>
+  } @else {
+    <section class="notice surface"><h2>Votre panier est vide</h2><p>Trouvez l'instrument qui accompagnera vos prochaines notes.</p>
+      <a mat-flat-button routerLink="/catalogue">Découvrir les instruments</a></section>
+  }
+} @else if (cart.busy()) { <p class="notice" role="status">Chargement de votre panier…</p> }
