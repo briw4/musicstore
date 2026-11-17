@@ -18,7 +18,14 @@ export class CartService {
       if (this.current()?.clientId !== clientId) this.current.set(null); });
   }
 
-  load() { return this.perform((cart) => this.http.get<Cart>(`/api/paniers/${cart.id}`)); }
+  load() { return this.perform((cart) => this.http.get<Cart>(`/api/paniers/${cart.id}`).pipe(
+    catchError((error: unknown) => {
+      if (!(error instanceof HttpErrorResponse) || error.status !== 404) return throwError(() => error);
+      this.current.set(null);
+      sessionStorage.removeItem(`musicstore.cart.${cart.clientId}`);
+      return this.ensure(cart.clientId);
+    }),
+  )); }
   add(instrumentId: number, quantite: number) {
     return this.perform((cart) => this.http.post<Cart>(`/api/paniers/${cart.id}/instruments`, { instrumentId, quantite }));
   }
@@ -30,7 +37,7 @@ export class CartService {
   }
   checkout() {
     return this.perform((cart) => this.http.post<Order>('/api/commandes', { panierId: cart.id }).pipe(
-      tap(() => this.current.set({ ...cart, articles: [], montantTotal: 0 })),
+      tap(() => { if (this.auth.session()?.clientId === cart.clientId) this.current.set({ ...cart, articles: [], montantTotal: 0 }); }),
     ), false);
   }
 
