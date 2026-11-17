@@ -283,6 +283,16 @@ La reponse comprend le prix moyen arrondi a deux decimales, le produit le plus c
 Elle inclut les ruptures, les produits ayant moins de 5 unites et la valeur de stock par marque.
 Les calculs utilisent les Streams Java et `BigDecimal`. Un catalogue vide retourne des zeros et un produit le plus cher nul.
 
+## Catalogue pagine et multicritere
+
+`GET /api/instruments/catalogue` combine les filtres facultatifs `marque`, `type`, `minimum` et `seuil` avec un ET logique.
+Les comparaisons de prix et de stock restent strictes. La marque est comparee sans distinction de casse.
+Les parametres `page` et `taille` valent respectivement 0 et 20 par defaut; la taille est limitee a 100, la page a 1000000.
+`tri` accepte `id`, `nom`, `marque`, `prix` ou `quantiteStock`; `direction` accepte `ASC` ou `DESC`.
+Le tri secondaire par identifiant stabilise les pages lorsque des valeurs sont egales.
+La reponse contient `contenu`, `page`, `taille`, `totalElements` et `totalPages`.
+Exemple : `/api/instruments/catalogue?marque=Fender&type=GUITARE&minimum=100&taille=5&tri=prix&direction=DESC`.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
