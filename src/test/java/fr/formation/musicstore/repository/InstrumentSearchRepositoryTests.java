@@ -65,6 +65,57 @@ class InstrumentSearchRepositoryTests {
         assertThat(repository.findByQuantiteStockLessThan(0)).isEmpty();
     }
 
+    @Test
+    void percentAndUnderscoreInABrandAreLiteralCharacters() {
+        Instrument literal = create("Literal", "F%_", TypeInstrument.GUITARE, "1.00", 1);
+        entityManager.clear();
+
+        assertThat(repository.findByMarque("f%_")).containsExactly(literal);
+    }
+
+    @Test
+    void zeroAndMaximumValuesRespectStrictThresholds() {
+        Instrument zero = create("Zero", "Budget", TypeInstrument.ACCESSOIRE, "0.00", 0);
+        Instrument cent = create("Cent", "Budget", TypeInstrument.ACCESSOIRE, "0.01", 1);
+        Instrument maximum = create("Maximum", "Budget", TypeInstrument.ACCESSOIRE, "9999999999.99", Integer.MAX_VALUE);
+        entityManager.clear();
+
+        assertThat(repository.findByPrixGreaterThan(BigDecimal.ZERO)).contains(cent, maximum).doesNotContain(zero);
+        assertThat(repository.findByPrixGreaterThan(new BigDecimal("0.01"))).doesNotContain(zero, cent);
+        assertThat(repository.findByPrixGreaterThan(new BigDecimal("9999999999.98"))).containsExactly(maximum);
+        assertThat(repository.findByQuantiteStockLessThan(Integer.MAX_VALUE)).doesNotContain(maximum);
+    }
+
+    @Test
+    void searchesReflectDatabaseUpdatesAndDeletes() {
+        Instrument updated = repository.update(piano.getId(), piano.withMarque("Fender")
+                .withType(TypeInstrument.GUITARE).withPrix(new BigDecimal("999.99")).withQuantiteStock(6))
+                .orElseThrow();
+        entityManager.clear();
+
+        assertThat(repository.findByMarque("Fender")).containsExactly(first, boundary, updated);
+        assertThat(repository.findByType(TypeInstrument.PIANO)).isEmpty();
+        assertThat(repository.findByPrixGreaterThan(new BigDecimal("1000"))).containsExactly(first);
+        assertThat(repository.findByQuantiteStockLessThan(5)).containsExactly(first);
+
+        repository.deleteById(first.getId());
+        entityManager.clear();
+        assertThat(repository.findByMarque("Fender")).containsExactly(boundary, updated);
+        assertThat(repository.findByPrixGreaterThan(new BigDecimal("1000"))).isEmpty();
+        assertThat(repository.findByQuantiteStockLessThan(5)).isEmpty();
+    }
+
+    @Test
+    void anEmptyCatalogReturnsEmptyResultsForEveryCriterion() {
+        repository.findAll().forEach(instrument -> repository.deleteById(instrument.getId()));
+        entityManager.clear();
+
+        assertThat(repository.findByMarque("Fender")).isEmpty();
+        assertThat(repository.findByType(TypeInstrument.GUITARE)).isEmpty();
+        assertThat(repository.findByPrixGreaterThan(BigDecimal.ZERO)).isEmpty();
+        assertThat(repository.findByQuantiteStockLessThan(5)).isEmpty();
+    }
+
     private Instrument create(String nom, String marque, TypeInstrument type, String prix, int stock) {
         return repository.create(new Instrument(null, nom, marque, type, new BigDecimal(prix), stock, null));
     }
