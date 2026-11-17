@@ -5,6 +5,7 @@ import fr.formation.musicstore.dto.RechercheCatalogueDTO;
 import fr.formation.musicstore.service.CatalogueService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 public class CatalogueController {
     private final CatalogueService service;
     @GetMapping
-    public PageCatalogueDTO rechercher(@Valid @ModelAttribute RechercheCatalogueDTO filtre) {
+    public PageCatalogueDTO rechercher(@Valid @ParameterObject @ModelAttribute RechercheCatalogueDTO filtre) {
         return service.rechercher(filtre);
     }
 }
