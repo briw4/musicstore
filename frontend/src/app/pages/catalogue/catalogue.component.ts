@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatPaginatorModule, MatPaginatorIntl } from '@angular/material/paginator';
-import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { CataloguePage, instrumentTypes, typeLabel } from '../../core/catalogue.models';
 import { CatalogueService } from '../../core/catalogue.service';
 import { apiError } from '../../core/api-error';
@@ -26,6 +26,7 @@ export class CatalogueComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CatalogueService);
+  private readonly reload = new Subject<void>();
   protected readonly types = instrumentTypes;
   protected readonly typeLabel = typeLabel;
   protected readonly filters = inject(FormBuilder).nonNullable.group({
@@ -33,8 +34,8 @@ export class CatalogueComponent {
     maximum: ['', Validators.pattern(/^\d{1,10}(\.\d{1,2})?$/)],
     disponible: [false], ordre: ['nom'],
   });
-  protected readonly state = toSignal(this.route.queryParamMap.pipe(
-    map(catalogueQuery),
+  protected readonly state = toSignal(combineLatest([this.route.queryParamMap, this.reload.pipe(startWith(undefined))]).pipe(
+    map(([params]) => catalogueQuery(params)),
     tap((query) => this.filters.patchValue({
       recherche: query['recherche'] ?? '', type: query['type'] ?? '', maximum: query['maximum'] ?? '',
       disponible: query['disponible'] === 'true',
@@ -63,5 +64,5 @@ export class CatalogueComponent {
     this.apply();
   }
 
-  protected retry(): void { void this.router.navigateByUrl('/catalogue', { onSameUrlNavigation: 'reload' }); }
+  protected retry(): void { this.reload.next(); }
 }
