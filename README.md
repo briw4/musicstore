@@ -328,6 +328,30 @@ Exemple : `/api/instruments/catalogue?marque=Fender&type=GUITARE&minimum=100&tai
 Swagger UI est disponible sur `/swagger-ui/index.html` et la specification OpenAPI sur `/v3/api-docs`.
 Les filtres du catalogue sont presentes comme parametres de requete dans la documentation interactive.
 
+## Authentification et droits
+
+| Operation | Acces |
+| --- | --- |
+| Lecture et recherche du catalogue, Swagger | Public |
+| Inscription et connexion | Public |
+| Creation directe de clients, annuaire et recherche par email | ADMIN |
+| Ecriture du catalogue, statistiques et historique global des commandes | ADMIN |
+| Modification du statut d'une commande | ADMIN |
+| Profil, panier, commande et historique individuel | Proprietaire ou ADMIN |
+
+`POST /api/auth/inscription` accepte `{"client":{"nom":"Nom","prenom":"Prenom","email":"client@example.com"},"password":"..."}`.
+Le mot de passe doit contenir 12 a 128 caracteres. L'inscription cree toujours un compte CLIENT et un nouveau profil.
+Les profils du jeu initial ne possedent pas de compte de connexion.
+`POST /api/auth/connexion` accepte `{"email":"client@example.com","password":"..."}`.
+La connexion ignore la casse de l'email. Modifier son adresse dans son profil modifie aussi l'adresse de connexion.
+La reponse contient `accessToken`, `tokenType`, `expiresIn`, `clientId` et `role`.
+
+Envoyer `Authorization: Bearer <accessToken>` sur les routes protegees.
+Dans Swagger UI, utiliser **Authorize** et coller uniquement la valeur `accessToken`.
+Les JWT expirent apres 30 minutes par defaut. `MUSICSTORE_JWT_TTL` accepte une duree ISO, par exemple `PT15M`, entre une seconde et 24 heures.
+Les signatures HS256, l'emetteur, l'audience, l'expiration et les droits sont verifies. Le serveur ne cree pas de session HTTP.
+Une authentification absente ou invalide retourne `401`; un acces interdit retourne `403`, au format `application/problem+json`.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
@@ -336,7 +360,7 @@ Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
 | --- | --- |
 | `controller` | Exposer les routes REST |
 | `service` | Appliquer les regles metier |
-| `repository` | Persister les instruments et clients via JPA, et gerer les paniers en memoire |
+| `repository` | Persister instruments, clients, commandes et comptes via JPA; gerer les paniers en memoire |
 | `entity` | Representer Instrument, Client, Panier et Commande |
 | `dto` | Definir les donnees echangees par l'API |
 | `mapper` | Convertir manuellement les entites et DTO |
@@ -358,4 +382,6 @@ Les repositories d'instruments et clients en memoire sont conserves uniquement d
 
 Initialisation, instruments, clients et paniers implementes, avec persistance JPA/H2 des instruments et des clients.
 La recherche d'instruments par marque, type, prix et stock est disponible via l'API REST.
-Les commandes et la securite seront ajoutees dans les prochaines etapes.
+Les commandes persistantes, le jeu initial et les statistiques sont implementes.
+Les bonus incluent pagination, tri, recherche multicritere et Swagger/OpenAPI.
+La securite couvre inscription, connexion JWT, roles CLIENT/ADMIN et isolation des ressources par proprietaire.
