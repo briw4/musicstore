@@ -1,6 +1,7 @@
 package fr.formation.musicstore.service;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import fr.formation.musicstore.dto.CommandeDTO;
 import fr.formation.musicstore.entity.*;
 import fr.formation.musicstore.exception.BusinessException;
@@ -27,7 +28,7 @@ public class CommandeWriter {
         var commande = new Commande();
         commande.setClient(clients.findById(panier.getClientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client introuvable")));
-        commande.setDateCommande(Instant.now());
+        commande.setDateCommande(Instant.now().truncatedTo(ChronoUnit.MICROS));
         commande.setStatut(StatutCommande.VALIDEE);
         for (var ligne : panier.getArticles()) {
             var instrument = instruments.findById(ligne.instrument().getId())
