@@ -50,6 +50,21 @@ java -jar target/musicstore-0.0.1-SNAPSHOT.jar
 
 L'API est accessible sous `/api/instruments`. Une reponse HTTP 404 sur `/` est normale.
 
+## Frontend Angular
+
+Le dossier `frontend/` contient l'interface Angular Material inspiree de Spike Free.
+Dans un second terminal, avec Node.js `^20.19.0`, `^22.12.0` ou `>=24.0.0` :
+
+```sh
+cd frontend
+npm ci
+npm start
+```
+
+Ouvrir <http://127.0.0.1:4200>. Le proxy transmet les routes API et Swagger au backend sur le port 8080.
+L'accueil et la navigation sont disponibles; les ecrans metier et la connexion seront ajoutes separement.
+Le [guide frontend](frontend/README.md) decrit le build, les tests navigateur et la provenance du template.
+
 ## Base de donnees
 
 Executer les commandes depuis la racine du projet pour conserver le meme chemin de base.
