@@ -4,7 +4,7 @@
 </section>
 <form class="filters surface" [formGroup]="filters" (ngSubmit)="apply()" aria-label="Rechercher des instruments">
   <label class="search-field">Rechercher<input formControlName="recherche" type="search" maxlength="255" placeholder="Un modèle, une marque…"></label>
-  <label>Famille<select formControlName="type" (change)="apply()">
+  <label><span id="family-label">Famille</span><select aria-labelledby="family-label" formControlName="type" (change)="apply()">
     <option value="">Tous les instruments</option>
     @for (type of types; track type.value) { <option [value]="type.value">{{ type.label }}</option> }
   </select></label>
