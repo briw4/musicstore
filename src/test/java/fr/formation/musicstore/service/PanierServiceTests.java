@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import fr.formation.musicstore.entity.Client;
 import fr.formation.musicstore.entity.Instrument;
 import fr.formation.musicstore.entity.TypeInstrument;
+import fr.formation.musicstore.exception.BusinessException;
 import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.InstrumentMapper;
 import fr.formation.musicstore.mapper.PanierMapper;
@@ -12,6 +13,8 @@ import fr.formation.musicstore.repository.InMemoryClientRepository;
 import fr.formation.musicstore.repository.InMemoryInstrumentRepository;
 import fr.formation.musicstore.repository.InMemoryPanierRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -65,5 +68,57 @@ class PanierServiceTests {
         assertThat(service.calculerTotal(panier.id())).isEqualByComparingTo("599.70");
         assertThat(first.articles().getFirst().quantite()).isEqualTo(2);
         assertThat(instruments.findById(instrument.getId()).orElseThrow().getQuantiteStock()).isEqualTo(5);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, Integer.MIN_VALUE})
+    void ajouterRejectsNonPositiveQuantitiesWithoutChangingTheCart(int quantity) {
+        var panier = service.creer(client.getId());
+
+        assertThatThrownBy(() -> service.ajouterInstrument(panier.id(), instrument.getId(), quantity))
+                .isInstanceOf(BusinessException.class);
+        assertThat(service.consulter(panier.id())).isEqualTo(panier);
+    }
+
+    @Test
+    void ajouterRejectsAnAggregateQuantityAboveStockWithoutChangingTheCart() {
+        var panier = service.creer(client.getId());
+        var previous = service.ajouterInstrument(panier.id(), instrument.getId(), 3);
+
+        assertThatThrownBy(() -> service.ajouterInstrument(panier.id(), instrument.getId(), 3))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("Stock insuffisant");
+        assertThat(service.consulter(panier.id())).isEqualTo(previous);
+    }
+
+    @Test
+    void ajouterRejectsOutOfStockInstruments() {
+        var panier = service.creer(client.getId());
+        instruments.update(instrument.getId(), instrument.withQuantiteStock(0));
+
+        assertThatThrownBy(() -> service.ajouterInstrument(panier.id(), instrument.getId(), 1))
+                .isInstanceOf(BusinessException.class);
+        assertThat(service.consulter(panier.id())).isEqualTo(panier);
+    }
+
+    @Test
+    void ajouterChecksLargeCumulativeQuantitiesWithoutIntegerOverflow() {
+        var panier = service.creer(client.getId());
+        instruments.update(instrument.getId(), instrument.withQuantiteStock(Integer.MAX_VALUE));
+        var previous = service.ajouterInstrument(panier.id(), instrument.getId(), Integer.MAX_VALUE);
+
+        assertThatThrownBy(() -> service.ajouterInstrument(panier.id(), instrument.getId(), 1))
+                .isInstanceOf(BusinessException.class);
+        assertThat(service.consulter(panier.id())).isEqualTo(previous);
+    }
+
+    @Test
+    void ajouterRejectsUnknownCartsAndInstruments() {
+        var panier = service.creer(client.getId());
+
+        assertThatThrownBy(() -> service.ajouterInstrument(Long.MAX_VALUE, instrument.getId(), 1))
+                .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("Panier");
+        assertThatThrownBy(() -> service.ajouterInstrument(panier.id(), Long.MAX_VALUE, 1))
+                .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("Instrument");
+        assertThat(service.consulter(panier.id())).isEqualTo(panier);
     }
 }
