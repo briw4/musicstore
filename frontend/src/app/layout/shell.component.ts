@@ -8,6 +8,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { map } from 'rxjs';
 import { IconComponent } from '../shared/icon.component';
 import { AuthService } from '../core/auth.service';
+import { CartService } from '../core/cart.service';
 
 @Component({
   selector: 'app-shell',
@@ -18,11 +19,9 @@ import { AuthService } from '../core/auth.service';
 })
 export class ShellComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly cart = inject(CartService);
   protected readonly isMobile = toSignal(inject(BreakpointObserver)
     .observe('(max-width: 899px)').pipe(map((state) => state.matches)),
     { initialValue: false });
   protected readonly mobileOpen = signal(false);
-  protected readonly upcoming = [
-    { label: 'Commandes', icon: 'orders' },
-  ] as const;
 }
