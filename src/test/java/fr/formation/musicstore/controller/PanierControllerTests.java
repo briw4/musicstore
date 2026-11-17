@@ -141,6 +141,40 @@ class PanierControllerTests {
                 .andExpect(jsonPath("$.errors.instrumentId").exists());
     }
 
+    @Test
+    void unknownClientsCartsAndInstrumentsReturnNotFound() throws Exception {
+        String missing = API + "/9223372036854775807";
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"clientId\":9223372036854775807}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Client introuvable : 9223372036854775807"));
+        mvc.perform(get(missing)).andExpect(status().isNotFound());
+        mvc.perform(get(missing + "/total")).andExpect(status().isNotFound());
+        mvc.perform(post(missing + "/instruments").contentType(MediaType.APPLICATION_JSON).content(ajout(1)))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete(missing + "/instruments/" + instrumentId)).andExpect(status().isNotFound());
+
+        String location = creerPanier();
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"instrumentId\":9223372036854775807,\"quantite\":1}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Instrument introuvable : 9223372036854775807"));
+        mvc.perform(delete(location + "/instruments/" + instrumentId)).andExpect(status().isNotFound());
+        mvc.perform(get(location)).andExpect(status().isOk()).andExpect(jsonPath("$.articles").isEmpty());
+    }
+
+    @Test
+    void malformedJsonAndInvalidPathsReturnBadRequest() throws Exception {
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content("{invalid"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(API + "/abc")).andExpect(status().isBadRequest());
+        String location = creerPanier();
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content("{invalid"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(delete(location + "/instruments/abc")).andExpect(status().isBadRequest());
+        mvc.perform(get(location)).andExpect(status().isOk()).andExpect(jsonPath("$.articles").isEmpty());
+    }
+
     private String creerPanier() throws Exception {
         return mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"clientId\":" + clientId + "}"))
