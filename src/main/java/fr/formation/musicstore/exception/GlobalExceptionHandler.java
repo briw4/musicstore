@@ -3,6 +3,7 @@ package fr.formation.musicstore.exception;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -18,10 +19,18 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleIntegrityConflict(DataIntegrityViolationException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Les donnees entrent en conflit avec une contrainte de la base.");
+        problem.setTitle("Conflit de donnees");
+        return problem;
+    }
+
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ProblemDetail handleConcurrentWrite(ObjectOptimisticLockingFailureException exception) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-                "L'instrument a ete modifie ou supprime. Rechargez les donnees avant de reessayer.");
+                "La ressource a ete modifiee ou supprimee. Rechargez les donnees avant de reessayer.");
         problem.setTitle("Modification concurrente");
         return problem;
     }

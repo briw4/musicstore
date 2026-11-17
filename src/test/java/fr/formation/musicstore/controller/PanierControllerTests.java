@@ -1,6 +1,7 @@
 package fr.formation.musicstore.controller;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import fr.formation.musicstore.entity.Client;
 import fr.formation.musicstore.entity.Instrument;
@@ -45,7 +46,8 @@ class PanierControllerTests {
 
     @BeforeEach
     void createCatalogFixtures() {
-        clientId = clients.create(new Client(null, "Dupont", "Jean", "cart@example.com", null)).getId();
+        clientId = clients.create(new Client(null, "Dupont", "Jean",
+                "cart-" + UUID.randomUUID() + "@example.com", null)).getId();
         instrumentId = instruments.create(new Instrument(null, "Guitare", "Yamaha", TypeInstrument.GUITARE,
                 new BigDecimal("19.90"), 5, null)).getId();
     }
