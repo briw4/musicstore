@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -56,6 +57,44 @@ class PanierControllerTests {
                 .andExpect(jsonPath("$.montantTotal").value(0));
         mvc.perform(get(location + "/total")).andExpect(status().isOk())
                 .andExpect(jsonPath("$").value(0));
+    }
+
+    @Test
+    void addRepeatedInstrumentAndRemoveItsEntireLine() throws Exception {
+        String location = creerPanier();
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(ajout(2)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.articles[0].instrument.id").value(instrumentId.intValue()))
+                .andExpect(jsonPath("$.articles[0].sousTotal").value(39.80));
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(ajout(1)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.articles.length()").value(1))
+                .andExpect(jsonPath("$.articles[0].quantite").value(3))
+                .andExpect(jsonPath("$.montantTotal").value(59.70));
+        mvc.perform(get(location + "/total")).andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(59.70));
+        assertThat(instruments.findById(instrumentId).orElseThrow().getQuantiteStock()).isEqualTo(5);
+
+        mvc.perform(delete(location + "/instruments/" + instrumentId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.articles").isEmpty())
+                .andExpect(jsonPath("$.montantTotal").value(0));
+        mvc.perform(get(location)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.articles").isEmpty());
+    }
+
+    @Test
+    void stockConflictReturnsAProblemDetailWithoutChangingTheCart() throws Exception {
+        String location = creerPanier();
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(ajout(3)))
+                .andExpect(status().isOk());
+
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(ajout(3)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.detail").value("Stock insuffisant pour l'instrument : " + instrumentId));
+        mvc.perform(get(location)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.articles[0].quantite").value(3))
+                .andExpect(jsonPath("$.montantTotal").value(59.70));
     }
 
     private String creerPanier() throws Exception {
