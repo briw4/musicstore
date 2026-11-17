@@ -126,6 +126,40 @@ Les erreurs utilisent le format `application/problem+json`. Les erreurs de valid
 Les instruments et les clients sont stockes en base H2. Les paniers sont perdus au redemarrage de l'application.
 Les modifications simultanees detectees par le verrouillage optimiste retournent `409 Conflict`.
 
+## Recherche d'instruments
+
+Chaque recherche retourne une liste de `InstrumentDTO`, triee par identifiant croissant.
+Le resultat est `200 OK` avec `[]` lorsqu'aucun instrument ne correspond.
+Les filtres sont executes en base via des [methodes derivees Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html).
+
+| Route GET | Parametre obligatoire | Critere |
+| --- | --- | --- |
+| `/api/instruments/recherche/marque` | `marque` | Marque exacte, sans distinction de casse |
+| `/api/instruments/recherche/type` | `type` | Type exact |
+| `/api/instruments/recherche/prix` | `minimum` | Prix strictement superieur au montant |
+| `/api/instruments/recherche/stock` | `seuil` | Stock strictement inferieur au seuil |
+
+La marque doit contenir entre 1 et 255 caracteres et ne peut pas etre blanche.
+Les espaces entourant le parametre de marque sont ignores. Les caracteres `%` et `_` sont des caracteres ordinaires.
+Le type doit valoir `GUITARE`, `PIANO`, `BATTERIE` ou `ACCESSOIRE`.
+Le prix minimum doit etre positif ou nul, avec au plus 10 chiffres entiers et 2 decimales.
+Le seuil de stock est un entier entre 0 et 2147483647.
+Un parametre manquant ou invalide retourne `400 Bad Request`.
+
+Exemples sous PowerShell :
+
+```powershell
+$api = "http://localhost:8080/api/instruments/recherche"
+Invoke-RestMethod -Uri "$api/marque?marque=Fender"
+Invoke-RestMethod -Uri "$api/type?type=GUITARE"
+Invoke-RestMethod -Uri "$api/prix?minimum=1000.00"
+Invoke-RestMethod -Uri "$api/stock?seuil=5"
+```
+
+Le prix `1000.00` est exclu d'une recherche avec `minimum=1000.00`.
+Le stock `5` est exclu d'une recherche avec `seuil=5`, tandis que les stocks nuls sont inclus.
+Un seuil de stock nul retourne une liste vide.
+
 ## API clients
 
 | Methode | Route | Resultat |
@@ -237,6 +271,7 @@ Les tests instruments, clients et paniers couvrent les repositories en memoire, 
 Les tests paniers verifient aussi les totaux decimaux, les limites de stock et les ajouts concurrents.
 Les tests JPA verifient les operations en base, la precision des prix, les textes longs et le verrouillage optimiste.
 Les tests clients couvrent aussi l'unicite des emails, les recherches sans distinction de casse et le retour arriere des mises a jour refusees.
+Les tests de recherche couvrent les quatre criteres, les seuils stricts, les parametres invalides et les resultats apres modification ou redemarrage.
 `Instrument` reste un objet metier immuable. `InstrumentJpaEntity` et son mapper portent la representation JPA.
 `Client` reste egalement immuable; `ClientJpaEntity` et son mapper portent sa representation JPA.
 Les repositories d'instruments et clients en memoire sont conserves uniquement dans les sources de test.
@@ -244,4 +279,5 @@ Les repositories d'instruments et clients en memoire sont conserves uniquement d
 ## Etat actuel
 
 Initialisation, instruments, clients et paniers implementes, avec persistance JPA/H2 des instruments et des clients.
+La recherche d'instruments par marque, type, prix et stock est disponible via l'API REST.
 Les commandes et la securite seront ajoutees dans les prochaines etapes.
