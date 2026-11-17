@@ -10,6 +10,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.context.annotation.Import;
+import fr.formation.musicstore.config.JwtConfiguration;
+import fr.formation.musicstore.config.SecurityConfiguration;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -19,6 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ClientController.class)
+@Import({JwtConfiguration.class, SecurityConfiguration.class})
+@WithMockUser(roles = "ADMIN")
 @ActiveProfiles("test")
 class ClientDatabaseConflictControllerTests {
 
