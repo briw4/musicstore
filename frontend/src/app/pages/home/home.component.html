@@ -1,0 +1,29 @@
+<div class="page-heading">
+  <h1>Bienvenue dans Music Store</h1>
+  <p>Un espace pour les instruments, les clients et les commandes de votre magasin.</p>
+</div>
+<section class="welcome surface" aria-labelledby="welcome-title">
+  <div class="welcome-copy">
+    <span class="welcome-icon"><app-icon name="music" /></span>
+    <h2 id="welcome-title">La passion de la musique.<br>Le sens du service.</h2>
+    <p>Du choix d’un instrument au suivi d’une commande, retrouvez les outils de votre magasin au même endroit.</p>
+    <span class="welcome-signature">À chaque musicien, son instrument.</span>
+  </div>
+  <img class="welcome-art" src="instruments.svg" alt="Une guitare acoustique accompagnée de notes de musique" width="430" height="320">
+</section>
+<section class="modules" aria-labelledby="modules-title">
+  <div class="section-heading">
+    <h2 id="modules-title">Votre magasin, en trois espaces</h2>
+    <span>Les prochaines fonctionnalités</span>
+  </div>
+  <div class="module-grid">
+    @for (module of modules; track module.name) {
+      <article class="module surface">
+        <span class="module-icon" [class]="'module-icon ' + module.tone"><app-icon [name]="module.icon" /></span>
+        <h3>{{ module.name }}</h3>
+        <p>{{ module.description }}</p>
+        <span class="coming-soon">À venir</span>
+      </article>
+    }
+  </div>
+</section>
