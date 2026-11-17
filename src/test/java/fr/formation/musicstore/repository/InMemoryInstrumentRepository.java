@@ -8,9 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import fr.formation.musicstore.entity.Instrument;
-import org.springframework.stereotype.Repository;
 
-@Repository
 public class InMemoryInstrumentRepository implements InstrumentRepository {
 
     private final Map<Long, Instrument> instruments = new ConcurrentHashMap<>();
