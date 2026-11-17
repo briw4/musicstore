@@ -1,6 +1,9 @@
 package fr.formation.musicstore.service;
 
 import java.math.BigDecimal;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
 
 import fr.formation.musicstore.entity.Client;
 import fr.formation.musicstore.entity.Instrument;
@@ -145,5 +148,64 @@ class PanierServiceTests {
         assertThatThrownBy(() -> service.retirerInstrument(panier.id(), Long.MAX_VALUE))
                 .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("absent du panier");
         assertThat(service.consulter(panier.id())).isEqualTo(previous);
+    }
+
+    @Test
+    void totalsCombineDifferentInstrumentsAndCartsRemainIndependent() {
+        var panier = service.creer(client.getId());
+        var other = service.creer(client.getId());
+        var second = instruments.create(instrument.withPrix(new BigDecimal("0.10")));
+        service.ajouterInstrument(panier.id(), instrument.getId(), 2);
+
+        var updated = service.ajouterInstrument(panier.id(), second.getId(), 3);
+
+        assertThat(updated.articles()).hasSize(2);
+        assertThat(updated.montantTotal()).isEqualByComparingTo("400.10");
+        assertThat(service.consulter(other.id())).isEqualTo(other);
+        assertThat(service.retirerInstrument(panier.id(), instrument.getId()).montantTotal())
+                .isEqualByComparingTo("0.30");
+    }
+
+    @Test
+    void pricesAreCapturedOnTheMostRecentAdditionToALine() {
+        var panier = service.creer(client.getId());
+        service.ajouterInstrument(panier.id(), instrument.getId(), 1);
+        instruments.update(instrument.getId(), instrument.withPrix(new BigDecimal("249.50")));
+
+        assertThat(service.calculerTotal(panier.id())).isEqualByComparingTo("199.90");
+        var updated = service.ajouterInstrument(panier.id(), instrument.getId(), 1);
+
+        assertThat(updated.articles().getFirst().quantite()).isEqualTo(2);
+        assertThat(updated.articles().getFirst().instrument().prix()).isEqualByComparingTo("249.50");
+        assertThat(updated.montantTotal()).isEqualByComparingTo("499.00");
+    }
+
+    @Test
+    void concurrentAdditionsDoNotLoseUpdatesOrExceedStock() throws Exception {
+        var panier = service.creer(client.getId());
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var attempts = IntStream.range(0, 12).mapToObj(i -> executor.submit(() -> {
+                start.await();
+                try {
+                    service.ajouterInstrument(panier.id(), instrument.getId(), 1);
+                    return true;
+                } catch (BusinessException exception) {
+                    return false;
+                }
+            })).toList();
+            start.countDown();
+            int successful = 0;
+            for (var attempt : attempts) {
+                if (attempt.get()) {
+                    successful++;
+                }
+            }
+            assertThat(successful).isEqualTo(5);
+        }
+        var updated = service.consulter(panier.id());
+        assertThat(updated.articles()).hasSize(1);
+        assertThat(updated.articles().getFirst().quantite()).isEqualTo(5);
+        assertThat(updated.montantTotal()).isEqualByComparingTo("999.50");
     }
 }
