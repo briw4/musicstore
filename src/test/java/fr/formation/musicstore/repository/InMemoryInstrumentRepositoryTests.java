@@ -3,6 +3,7 @@ package fr.formation.musicstore.repository;
 import java.math.BigDecimal;
 
 import fr.formation.musicstore.entity.Instrument;
+import fr.formation.musicstore.entity.TypeInstrument;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,7 +54,7 @@ class InMemoryInstrumentRepositoryTests {
     }
 
     private Instrument instrument() {
-        return new Instrument(null, "Guitare acoustique", "Yamaha", "GUITARE",
+        return new Instrument(null, "Guitare acoustique", "Yamaha", TypeInstrument.GUITARE,
                 new BigDecimal("199.90"), 3, "Guitare pour debutant");
     }
 }

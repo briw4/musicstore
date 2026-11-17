@@ -3,6 +3,7 @@ package fr.formation.musicstore.service;
 import java.math.BigDecimal;
 
 import fr.formation.musicstore.dto.InstrumentDTO;
+import fr.formation.musicstore.entity.TypeInstrument;
 import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.InstrumentMapper;
 import fr.formation.musicstore.repository.InMemoryInstrumentRepository;
@@ -46,7 +47,7 @@ class InstrumentServiceTests {
     @Test
     void modifierReplacesFieldsWhileKeepingThePathId() {
         InstrumentDTO created = service.ajouter(instrument(null, 3));
-        InstrumentDTO input = new InstrumentDTO(99L, "Piano numerique", "Roland", "PIANO",
+        InstrumentDTO input = new InstrumentDTO(99L, "Piano numerique", "Roland", TypeInstrument.PIANO,
                 new BigDecimal("599.00"), 8, "Clavier 88 touches");
 
         InstrumentDTO updated = service.modifier(created.id(), input);
@@ -89,7 +90,7 @@ class InstrumentServiceTests {
     }
 
     private InstrumentDTO instrument(Long id, int stock) {
-        return new InstrumentDTO(id, "Guitare acoustique", "Yamaha", "GUITARE",
+        return new InstrumentDTO(id, "Guitare acoustique", "Yamaha", TypeInstrument.GUITARE,
                 new BigDecimal("199.90"), stock, "Guitare pour debutant");
     }
 }
