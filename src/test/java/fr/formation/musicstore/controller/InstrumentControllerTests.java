@@ -127,7 +127,7 @@ class InstrumentControllerTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"nom", "marque", "type"})
+    @ValueSource(strings = {"nom", "marque"})
     void blankTextFieldsAreRejected(String field) throws Exception {
         String invalid = VALID_INSTRUMENT.replaceAll("\"" + field + "\": \"[^\"]*\"", "\"" + field + "\": \"   \"");
 
@@ -165,6 +165,14 @@ class InstrumentControllerTests {
                         .content(VALID_INSTRUMENT.replace("\"quantiteStock\": 3", "\"quantiteStock\": -1")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.quantiteStock").exists());
+        assertThat(repository.findAll()).isEmpty();
+    }
+
+    @Test
+    void unknownTypeIsRejected() throws Exception {
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_INSTRUMENT.replace("GUITARE", "XYZ")))
+                .andExpect(status().isBadRequest());
         assertThat(repository.findAll()).isEmpty();
     }
 
