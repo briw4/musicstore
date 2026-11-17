@@ -69,3 +69,10 @@ Les filtres restent dans l'URL pour le rechargement et le retour navigateur.
 Les dix photos initiales sont locales; leur provenance est detaillee dans
 [images/instruments/SOURCES.md](public/images/instruments/SOURCES.md).
 Un visuel explicite remplace les photos manquantes des nouveaux modeles.
+
+Les routes `/inscription` et `/connexion` creent un compte CLIENT et ouvrent une session JWT.
+`/compte` affiche uniquement le profil de la personne connectee. La session est conservee
+dans `sessionStorage`, expire automatiquement et est effacee a la deconnexion.
+Les mots de passe ne sont jamais sauvegardes dans le navigateur. Les appels `/api/`
+portent le JWT; une reponse 401 invalide la session et invite a se reconnecter.
+Un retour apres connexion accepte uniquement les routes locales du magasin.
