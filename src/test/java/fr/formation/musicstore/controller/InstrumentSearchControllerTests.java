@@ -7,6 +7,8 @@ import fr.formation.musicstore.entity.TypeInstrument;
 import fr.formation.musicstore.repository.InstrumentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -14,6 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,6 +57,40 @@ class InstrumentSearchControllerTests {
                 .andExpect(jsonPath("$[0].prix").value(1299.00))
                 .andExpect(jsonPath("$[0].quantiteStock").value(4))
                 .andExpect(jsonPath("$[0].description").value("Description Stratocaster"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"GUITARE,2", "PIANO,1", "BATTERIE,1"})
+    void typeSearchReturnsOnlyTheRequestedType(String type, int count) throws Exception {
+        mvc.perform(get(API + "/type").param("type", type)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(count))
+                .andExpect(jsonPath("$[0].type").value(type));
+    }
+
+    @Test
+    void priceSearchExcludesTheExactThreshold() throws Exception {
+        mvc.perform(get(API + "/prix").param("minimum", "1000.00"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(firstId.intValue()))
+                .andExpect(jsonPath("$[1].id").value(pianoId.intValue()));
+    }
+
+    @Test
+    void stockSearchExcludesTheExactThresholdAndIncludesZeroStock() throws Exception {
+        mvc.perform(get(API + "/stock").param("seuil", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(firstId.intValue()))
+                .andExpect(jsonPath("$[1].id").value(pianoId.intValue()))
+                .andExpect(jsonPath("$[1].quantiteStock").value(0));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"marque,marque,Unknown", "type,type,ACCESSOIRE", "prix,minimum,1500", "stock,seuil,0"})
+    void searchesWithoutMatchesReturnEmptyArrays(String route, String parameter, String value) throws Exception {
+        mvc.perform(get(API + "/" + route).param(parameter, value))
+                .andExpect(status().isOk()).andExpect(content().json("[]"));
     }
 
     private Long create(String nom, String marque, TypeInstrument type, String prix, int stock) {
