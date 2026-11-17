@@ -1,8 +1,10 @@
 package fr.formation.musicstore.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import fr.formation.musicstore.dto.InstrumentDTO;
+import fr.formation.musicstore.entity.TypeInstrument;
 import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.InstrumentMapper;
 import fr.formation.musicstore.repository.InstrumentRepository;
@@ -40,6 +42,22 @@ public class InstrumentService {
 
     public List<InstrumentDTO> consulterTous() {
         return repository.findAll().stream().map(mapper::toDto).toList();
+    }
+
+    public List<InstrumentDTO> rechercherParMarque(String marque) {
+        return repository.findByMarque(marque).stream().map(mapper::toDto).toList();
+    }
+
+    public List<InstrumentDTO> rechercherParType(TypeInstrument type) {
+        return repository.findByType(type).stream().map(mapper::toDto).toList();
+    }
+
+    public List<InstrumentDTO> rechercherPrixSuperieur(BigDecimal minimum) {
+        return repository.findByPrixGreaterThan(minimum).stream().map(mapper::toDto).toList();
+    }
+
+    public List<InstrumentDTO> rechercherStockFaible(int seuil) {
+        return repository.findByQuantiteStockLessThan(seuil).stream().map(mapper::toDto).toList();
     }
 
     private ResourceNotFoundException notFound(Long id) {
