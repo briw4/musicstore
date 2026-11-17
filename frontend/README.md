@@ -45,6 +45,13 @@ Les tests navigateur couvrent les routes, le rechargement, l'acces au clavier,
 l'absence de debordement horizontal et le menu mobile. Ils ne necessitent pas l'API.
 Les captures se trouvent dans `test-results/`, ignore par Git.
 
+Audit au 18 novembre 2026 : `npm audit --omit=dev` ne signale aucune vulnerabilite.
+L'audit complet signale 27 alertes dans l'outillage de developpement (14 moderees,
+13 elevees), notamment dans les dependances de la CLI et du build Angular.
+L'avis [picomatch GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+ne dispose pas encore de version corrigee. Le serveur de developpement ecoute
+uniquement sur `127.0.0.1`. Suivre les mises a jour de l'outillage avant de l'exposer.
+
 Pour un deploiement, servir ce dossier avec un retour vers `index.html` pour les
 routes Angular et transmettre les chemins API et Swagger a Spring Boot sur la meme origine.
 Le proxy `ng serve` sert uniquement au developpement.
