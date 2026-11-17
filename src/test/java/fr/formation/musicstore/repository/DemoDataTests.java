@@ -33,6 +33,7 @@ class DemoDataTests {
         return new SpringApplicationBuilder(MusicstoreApplication.class).web(WebApplicationType.NONE)
                 .run("--spring.datasource.url=jdbc:h2:file:" + directory.resolve("demo").toString().replace('\\', '/'),
                         "--spring.profiles.active=demo", "--spring.jpa.hibernate.ddl-auto=update",
+                        "--musicstore.admin.email=", "--musicstore.admin.password=",
                         "--spring.main.banner-mode=off", "--logging.level.root=WARN");
     }
 }
