@@ -6,6 +6,7 @@ import java.net.URI;
 import fr.formation.musicstore.dto.AjouterInstrumentPanierDTO;
 import fr.formation.musicstore.dto.CreerPanierDTO;
 import fr.formation.musicstore.dto.PanierDTO;
+import fr.formation.musicstore.dto.QuantitePanierDTO;
 import fr.formation.musicstore.service.PanierService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -58,5 +60,12 @@ public class PanierController {
     @PreAuthorize("@ownership.panier(#id, authentication)")
     public PanierDTO retirerInstrument(@PathVariable Long id, @PathVariable Long instrumentId) {
         return service.retirerInstrument(id, instrumentId);
+    }
+
+    @PutMapping("/{id}/instruments/{instrumentId}")
+    @PreAuthorize("@ownership.panier(#id, authentication)")
+    public PanierDTO modifierQuantite(@PathVariable Long id, @PathVariable Long instrumentId,
+            @Valid @RequestBody QuantitePanierDTO dto) {
+        return service.modifierQuantite(id, instrumentId, dto.quantite());
     }
 }
