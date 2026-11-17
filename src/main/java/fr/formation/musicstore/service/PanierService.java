@@ -1,10 +1,13 @@
 package fr.formation.musicstore.service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import fr.formation.musicstore.dto.PanierDTO;
+import fr.formation.musicstore.entity.LignePanier;
 import fr.formation.musicstore.entity.Panier;
+import fr.formation.musicstore.exception.BusinessException;
 import fr.formation.musicstore.exception.ResourceNotFoundException;
 import fr.formation.musicstore.mapper.PanierMapper;
 import fr.formation.musicstore.repository.ClientRepository;
@@ -35,6 +38,37 @@ public class PanierService {
 
     public BigDecimal calculerTotal(Long id) {
         return trouver(id).getMontantTotal();
+    }
+
+    public PanierDTO ajouterInstrument(Long id, Long instrumentId, int quantite) {
+        if (quantite <= 0) {
+            throw new BusinessException("La quantite doit etre strictement positive");
+        }
+        Panier updated = repository.update(id, panier -> {
+            var instrument = instruments.findById(instrumentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Instrument introuvable : " + instrumentId));
+            var articles = new ArrayList<>(panier.getArticles());
+            int index = -1;
+            long total = quantite;
+            for (int i = 0; i < articles.size(); i++) {
+                if (articles.get(i).instrument().getId().equals(instrumentId)) {
+                    index = i;
+                    total += articles.get(i).quantite();
+                    break;
+                }
+            }
+            if (total > instrument.getQuantiteStock()) {
+                throw new BusinessException("Stock insuffisant pour l'instrument : " + instrumentId);
+            }
+            var ligne = new LignePanier(instrument, (int) total);
+            if (index < 0) {
+                articles.add(ligne);
+            } else {
+                articles.set(index, ligne);
+            }
+            return panier.withArticles(articles);
+        }).orElseThrow(() -> new ResourceNotFoundException("Panier introuvable : " + id));
+        return mapper.toDto(updated);
     }
 
     private Panier trouver(Long id) {

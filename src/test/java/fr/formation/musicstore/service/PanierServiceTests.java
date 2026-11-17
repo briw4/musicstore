@@ -51,4 +51,19 @@ class PanierServiceTests {
         assertThatThrownBy(() -> service.calculerTotal(Long.MAX_VALUE))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void ajouterCombinesQuantitiesAndKeepsAvailableStockUnchanged() {
+        var panier = service.creer(client.getId());
+        var first = service.ajouterInstrument(panier.id(), instrument.getId(), 2);
+        var updated = service.ajouterInstrument(panier.id(), instrument.getId(), 1);
+
+        assertThat(updated.articles()).hasSize(1);
+        assertThat(updated.articles().getFirst().instrument().id()).isEqualTo(instrument.getId());
+        assertThat(updated.articles().getFirst().quantite()).isEqualTo(3);
+        assertThat(updated.articles().getFirst().sousTotal()).isEqualByComparingTo("599.70");
+        assertThat(service.calculerTotal(panier.id())).isEqualByComparingTo("599.70");
+        assertThat(first.articles().getFirst().quantite()).isEqualTo(2);
+        assertThat(instruments.findById(instrument.getId()).orElseThrow().getQuantiteStock()).isEqualTo(5);
+    }
 }
