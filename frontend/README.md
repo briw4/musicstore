@@ -28,7 +28,7 @@ Dans un autre terminal, depuis la racine du depot :
 
 Le proxy de developpement transmet `/api/**`, `/v3/api-docs` et `/swagger-ui/**`
 a Spring Boot sur `http://localhost:8080`. Le chemin `/swagger-ui.html` est aussi couvert.
-La cible est configurable dans [proxy.conf.json](proxy.conf.json).
+La cible est configurable avec `MUSICSTORE_API_TARGET` dans [proxy.conf.cjs](proxy.conf.cjs).
 Les futurs services HTTP utiliseront des URL relatives `/api/...`, sans changer CORS.
 La documentation de l'API depuis le pied de page necessite que Spring Boot soit lance.
 
@@ -41,8 +41,11 @@ npm test
 ```
 
 Le build optimise est genere dans `dist/musicstore/browser`.
-Les tests navigateur couvrent les routes, le rechargement, l'acces au clavier,
-l'absence de debordement horizontal et le menu mobile. Ils ne necessitent pas l'API.
+Construire d'abord le JAR avec le Maven Wrapper depuis la racine du depot.
+Les tests lancent leur propre backend sur 18080, avec H2 en memoire et donnees initiales,
+et Angular sur 4300. Ils ne modifient pas la base locale ni les serveurs sur 4200/8080.
+Les tests couvrent les routes, les recherches combinees, le tri, la pagination,
+les photos, les erreurs reseau, le clavier et le menu mobile.
 Les captures se trouvent dans `test-results/`, ignore par Git.
 
 Audit au 18 novembre 2026 : `npm audit --omit=dev` ne signale aucune vulnerabilite.
@@ -59,5 +62,10 @@ Le proxy `ng serve` sert uniquement au developpement.
 ## Perimetre de cette branche
 
 Accueil en francais, theme Material, navigation responsive et page introuvable.
-Catalogue, commandes, clients et statistiques sont annonces comme fonctionnalites a venir.
-L'authentification JWT et les ecrans metier seront branches dans des fonctionnalites separees.
+Le catalogue public `/catalogue` et les fiches `/instruments/:id` utilisent l'API reelle.
+La recherche par nom ou marque, la famille, le budget maximum et la disponibilite
+peuvent etre combines. Le tri et la pagination sont effectues par le serveur.
+Les filtres restent dans l'URL pour le rechargement et le retour navigateur.
+Les dix photos initiales sont locales; leur provenance est detaillee dans
+[images/instruments/SOURCES.md](public/images/instruments/SOURCES.md).
+Un visuel explicite remplace les photos manquantes des nouveaux modeles.

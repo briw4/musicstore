@@ -62,7 +62,7 @@ npm start
 ```
 
 Ouvrir <http://127.0.0.1:4200>. Le proxy transmet les routes API et Swagger au backend sur le port 8080.
-L'accueil et la navigation sont disponibles; les ecrans metier et la connexion seront ajoutes separement.
+L'accueil, le catalogue avec photos et les fiches instrument sont disponibles.
 Le [guide frontend](frontend/README.md) decrit le build, les tests navigateur et la provenance du template.
 
 ## Base de donnees
@@ -402,4 +402,6 @@ Initialisation, instruments, clients et paniers implementes, avec persistance JP
 La recherche d'instruments par marque, type, prix et stock est disponible via l'API REST.
 Les commandes persistantes, le jeu initial et les statistiques sont implementes.
 Les bonus incluent pagination, tri, recherche multicritere et Swagger/OpenAPI.
+Le catalogue accepte aussi `recherche` (nom ou marque), `maximum` (prix inclusif)
+et `disponible=true` (stock strictement positif), combinables avec les autres filtres.
 La securite couvre inscription, connexion JWT, roles CLIENT/ADMIN et isolation des ressources par proprietaire.
