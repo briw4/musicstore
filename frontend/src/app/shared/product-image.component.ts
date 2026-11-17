@@ -24,7 +24,7 @@ const photos: Record<string, string> = {
     img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 24px; }`,
 })
 export class ProductImageComponent {
-  readonly instrument = input.required<Instrument>();
+  readonly instrument = input.required<Pick<Instrument, 'nom' | 'marque'>>();
   readonly eager = input(false);
   protected readonly failed = signal('');
   private readonly photo = computed(() => photos[`${this.instrument().marque} ${this.instrument().nom}`
