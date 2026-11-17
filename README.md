@@ -276,6 +276,13 @@ Les demarrages suivants conservent les modifications effectuees sur ces donnees.
 Pour desactiver le chargement, definir `MUSICSTORE_DEMO_ENABLED=false` ou lancer avec `--musicstore.demo.enabled=false`.
 Les profils de test et de verification des redemarrages ne chargent pas ce jeu.
 
+## Statistiques
+
+`GET /api/statistiques/catalogue` expose le nombre de produits, la quantite totale et la valeur du stock.
+La reponse comprend le prix moyen arrondi a deux decimales, le produit le plus cher et la repartition par marque.
+Elle inclut les ruptures, les produits ayant moins de 5 unites et la valeur de stock par marque.
+Les calculs utilisent les Streams Java et `BigDecimal`. Un catalogue vide retourne des zeros et un produit le plus cher nul.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
