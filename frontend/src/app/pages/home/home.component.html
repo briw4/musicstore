@@ -8,6 +8,7 @@
     <h2 id="welcome-title">La passion de la musique.<br>Le sens du service.</h2>
     <p>Du choix d’un instrument au suivi d’une commande, retrouvez les outils de votre magasin au même endroit.</p>
     <span class="welcome-signature">À chaque musicien, son instrument.</span>
+    <a mat-flat-button routerLink="/catalogue" class="catalogue-action">Découvrir les instruments</a>
   </div>
   <img class="welcome-art" src="instruments.svg" alt="Une guitare acoustique accompagnée de notes de musique" width="430" height="320">
 </section>
@@ -22,7 +23,8 @@
         <span class="module-icon" [class]="'module-icon ' + module.tone"><app-icon [name]="module.icon" /></span>
         <h3>{{ module.name }}</h3>
         <p>{{ module.description }}</p>
-        <span class="coming-soon">À venir</span>
+        @if (module.name === 'Catalogue') { <a mat-button routerLink="/catalogue">Voir les instruments</a> }
+        @else { <span class="coming-soon">À venir</span> }
       </article>
     }
   </div>

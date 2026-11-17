@@ -21,7 +21,6 @@ export class ShellComponent {
     { initialValue: false });
   protected readonly mobileOpen = signal(false);
   protected readonly upcoming = [
-    { label: 'Catalogue', icon: 'catalogue' },
     { label: 'Commandes', icon: 'orders' },
     { label: 'Clients', icon: 'clients' },
     { label: 'Statistiques', icon: 'chart' },
