@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { IconComponent } from '../../shared/icon.component';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-home',
-  imports: [IconComponent],
+  imports: [IconComponent, RouterLink, MatButtonModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })

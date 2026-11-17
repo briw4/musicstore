@@ -16,6 +16,10 @@
           <app-icon matListItemIcon name="home" />
           <span matListItemTitle>Accueil</span>
         </a>
+        <a mat-list-item routerLink="/catalogue" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="catalogue" /><span matListItemTitle>Instruments</span>
+        </a>
       </mat-nav-list>
       <p class="nav-heading upcoming-heading">À venir</p>
       <ul class="upcoming-list">
