@@ -20,6 +20,10 @@
           ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
           <app-icon matListItemIcon name="catalogue" /><span matListItemTitle>Instruments</span>
         </a>
+        <a mat-list-item routerLink="/compte" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="clients" /><span matListItemTitle>Mon compte</span>
+        </a>
       </mat-nav-list>
       <p class="nav-heading upcoming-heading">À venir</p>
       <ul class="upcoming-list">
@@ -44,7 +48,9 @@
         <span>Music Store</span><span class="toolbar-divider" aria-hidden="true">/</span>
         <span class="toolbar-subtitle">Votre espace</span>
       </div>
-      <span class="store-badge"><app-icon name="music" /><span>La musique nous réunit</span></span>
+      <a mat-button [routerLink]="auth.session() ? '/compte' : '/connexion'">
+        {{ auth.session() ? 'Mon compte' : 'Se connecter' }}
+      </a>
     </header>
     <main #mainContent id="main-content" tabindex="-1"><router-outlet /></main>
     <footer>

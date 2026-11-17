@@ -1,6 +1,6 @@
 <div class="page-heading">
   <h1>Bienvenue dans Music Store</h1>
-  <p>Un espace pour les instruments, les clients et les commandes de votre magasin.</p>
+  <p>Découvrez nos instruments et retrouvez vos commandes dans votre espace personnel.</p>
 </div>
 <section class="welcome surface" aria-labelledby="welcome-title">
   <div class="welcome-copy">
@@ -15,7 +15,7 @@
 <section class="modules" aria-labelledby="modules-title">
   <div class="section-heading">
     <h2 id="modules-title">Votre magasin, en trois espaces</h2>
-    <span>Les prochaines fonctionnalités</span>
+    <span>Choisir, commander, jouer</span>
   </div>
   <div class="module-grid">
     @for (module of modules; track module.name) {
@@ -24,6 +24,7 @@
         <h3>{{ module.name }}</h3>
         <p>{{ module.description }}</p>
         @if (module.name === 'Catalogue') { <a mat-button routerLink="/catalogue">Voir les instruments</a> }
+        @else if (module.name === 'Mon compte') { <a mat-button routerLink="/compte">Mon compte</a> }
         @else { <span class="coming-soon">À venir</span> }
       </article>
     }
