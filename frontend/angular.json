@@ -34,7 +34,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "proxyConfig": "proxy.conf.json" },
+          "options": { "proxyConfig": "proxy.conf.cjs" },
           "configurations": {
             "development": { "buildTarget": "musicstore:build:development" },
             "production": { "buildTarget": "musicstore:build:production" }
