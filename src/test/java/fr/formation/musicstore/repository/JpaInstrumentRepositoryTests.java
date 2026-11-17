@@ -8,10 +8,13 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -22,6 +25,8 @@ class JpaInstrumentRepositoryTests {
     private InstrumentRepository repository;
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private SpringDataInstrumentRepository records;
 
     @Test
     void createGeneratesAnIdAndReadsEveryFieldFromTheDatabase() {
@@ -87,6 +92,25 @@ class JpaInstrumentRepositoryTests {
                 "select type from instruments where id = :id", String.class)
                 .setParameter("id", created.getId()).getSingleResult();
         assertThat(storedType).isEqualTo("GUITARE");
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void staleDatabaseWritesCannotOverwriteANewerVersion() {
+        Instrument created = repository.create(instrument());
+        try {
+            var first = records.findById(created.getId()).orElseThrow();
+            var stale = records.findById(created.getId()).orElseThrow();
+            first.setQuantiteStock(2);
+            records.saveAndFlush(first);
+            stale.setQuantiteStock(1);
+
+            assertThatThrownBy(() -> records.saveAndFlush(stale))
+                    .isInstanceOf(ObjectOptimisticLockingFailureException.class);
+            assertThat(repository.findById(created.getId()).orElseThrow().getQuantiteStock()).isEqualTo(2);
+        } finally {
+            repository.deleteById(created.getId());
+        }
     }
 
     private Instrument instrument() {
