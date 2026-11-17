@@ -11,8 +11,8 @@ test('home loads directly and after refresh without browser errors', async ({ pa
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(3);
   await expect(page.getByRole('img')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Documentation de l'API/ }))
-    .toHaveAttribute('href', '/swagger-ui/index.html');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Découvrir nos instruments' }))
+    .toHaveAttribute('href', '/catalogue');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath('home.png'), fullPage: true });
