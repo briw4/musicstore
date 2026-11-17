@@ -8,9 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import fr.formation.musicstore.entity.Client;
-import org.springframework.stereotype.Repository;
 
-@Repository
 public class InMemoryClientRepository implements ClientRepository {
 
     private final Map<Long, Client> clients = new ConcurrentHashMap<>();
@@ -26,6 +24,12 @@ public class InMemoryClientRepository implements ClientRepository {
     @Override
     public Optional<Client> findById(Long id) {
         return Optional.ofNullable(clients.get(id));
+    }
+
+    @Override
+    public Optional<Client> findByEmail(String email) {
+        return clients.values().stream()
+                .filter(client -> client.getEmail().equalsIgnoreCase(email.strip())).findFirst();
     }
 
     @Override
