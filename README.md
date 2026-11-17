@@ -14,7 +14,7 @@ Application Spring Boot pour le magasin de musique de M. Pierre Griffon, selon l
 - Spring Web MVC, Spring Validation, Spring Boot DevTools, Lombok.
 - Spring Boot Test pour les tests.
 
-Spring Data JPA, PostgreSQL, Spring Security et JWT sont reserves aux prochains TP.
+La persistance utilisera H2 ou SQLite. Spring Security et JWT seront introduits dans une etape separee.
 
 ## Verification
 
@@ -129,6 +129,52 @@ Le nom, le prenom et l'email sont obligatoires et ne peuvent pas etre blancs. L'
 Un client inexistant retourne `404 Not Found`, y compris pour `PUT`.
 Les erreurs utilisent le meme format `application/problem+json` que pour les instruments.
 
+## API paniers
+
+| Methode | Route | Resultat |
+| --- | --- | --- |
+| `POST` | `/api/paniers` | Creation, `201 Created` avec en-tete `Location` |
+| `GET` | `/api/paniers/{id}` | Panier, articles et montant total, `200 OK` |
+| `GET` | `/api/paniers/{id}/total` | Montant total sous forme de nombre JSON, `200 OK` |
+| `POST` | `/api/paniers/{id}/instruments` | Ajout d'une quantite et retour du panier, `200 OK` |
+| `DELETE` | `/api/paniers/{id}/instruments/{instrumentId}` | Retrait de toute la ligne et retour du panier, `200 OK` |
+
+Corps JSON pour creer un panier, avec l'identifiant d'un client existant :
+
+```json
+{
+  "clientId": 1
+}
+```
+
+Corps JSON pour ajouter un instrument existant :
+
+```json
+{
+  "instrumentId": 1,
+  "quantite": 2
+}
+```
+
+Un panier contient `id`, `clientId`, `articles` et `montantTotal`.
+Chaque article contient le DTO `instrument`, la `quantite` et le `sousTotal`.
+Les identifiants envoyes doivent etre positifs. La quantite est un entier obligatoire entre 1 et 2147483647.
+
+Un nouvel ajout du meme instrument cumule les quantites dans une seule ligne.
+La quantite cumulee ne peut pas depasser le stock courant du catalogue.
+Les prix et informations de chaque instrument sont captures lors du dernier ajout a sa ligne.
+Ajouter a nouveau le meme instrument actualise toutes les unites de cette ligne au prix courant.
+Les montants utilisent `BigDecimal`; un panier vide a un total de zero.
+
+L'ajout au panier ne reserve pas le stock et ne modifie pas le catalogue.
+La future creation de commandes devra revalider les prix et le stock.
+Le retrait supprime toute la ligne, meme si l'instrument a ete supprime du catalogue depuis son ajout.
+
+Les donnees invalides retournent `400 Bad Request`.
+Un client, panier ou instrument inexistant, ou une ligne absente lors du retrait, retourne `404 Not Found`.
+Un stock insuffisant retourne `409 Conflict`, au format `application/problem+json`.
+Une operation refusee ne modifie pas le panier.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
@@ -146,9 +192,10 @@ Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
 
 Les tests se trouvent sous `src/test/java/fr/formation/musicstore`, avec des dossiers pour les controllers, services et repositories.
 Le test initial verifie que le contexte Spring demarre.
-Les tests instruments et clients couvrent les repositories en memoire, les operations des services et les routes REST avec validation et gestion des erreurs.
+Les tests instruments, clients et paniers couvrent les repositories en memoire, les services et les routes REST avec validation et gestion des erreurs.
+Les tests paniers verifient aussi les totaux decimaux, les limites de stock et les ajouts concurrents.
 
 ## Etat actuel
 
-Initialisation, gestion des instruments et gestion des clients implementees : entites, DTO, mappers manuels, repositories en memoire, services, controleurs REST, validation et tests.
-Les fonctionnalites Panier et Commande seront ajoutees dans les prochaines etapes.
+Initialisation, instruments, clients et paniers implementes : entites, DTO, mappers manuels, repositories en memoire, services, controleurs REST, validation et tests.
+Les commandes, la persistance et la securite seront ajoutees dans les prochaines etapes.
