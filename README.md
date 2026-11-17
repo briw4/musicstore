@@ -76,7 +76,8 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/instruments/$($instrument.id)"
 ```
 
 Le meme corps JSON est utilise pour `PUT`. L'identifiant est genere par le serveur et ignore dans les corps des requetes.
-Le nom, la marque et le type sont obligatoires et ne peuvent pas etre blancs.
+Le nom et la marque sont obligatoires et ne peuvent pas etre blancs.
+Le type est obligatoire et doit valoir `GUITARE`, `PIANO`, `BATTERIE` ou `ACCESSOIRE`, sinon `400 Bad Request`.
 Le prix est obligatoire, positif ou nul, avec au plus 10 chiffres entiers et 2 decimales.
 La quantite en stock est obligatoire et doit etre un entier entre 0 et 2147483647. La description est facultative.
 
@@ -145,9 +146,9 @@ Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
 
 Les tests se trouvent sous `src/test/java/fr/formation/musicstore`, avec des dossiers pour les controllers, services et repositories.
 Le test initial verifie que le contexte Spring demarre.
-Les tests instruments couvrent le repository en memoire, les operations du service et les routes REST avec validation et gestion des erreurs.
+Les tests instruments et clients couvrent les repositories en memoire, les operations des services et les routes REST avec validation et gestion des erreurs.
 
 ## Etat actuel
 
-Initialisation et gestion des instruments implementees : entite, DTO, mapper manuel, repository en memoire, service, controleur REST, validation et tests.
-Les fonctionnalites Client, Panier et Commande seront ajoutees dans les prochaines etapes.
+Initialisation, gestion des instruments et gestion des clients implementees : entites, DTO, mappers manuels, repositories en memoire, services, controleurs REST, validation et tests.
+Les fonctionnalites Panier et Commande seront ajoutees dans les prochaines etapes.
