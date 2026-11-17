@@ -162,6 +162,40 @@ class SecurityIntegrationTests {
         }
     }
 
+    @Test
+    void registrationCannotAssignAdminOrCreateDuplicateOrWeakAccounts() throws Exception {
+        long count = clients.count();
+        String body = "{\"client\":{\"nom\":\"Nom\",\"prenom\":\"Prenom\",\"email\":\"first@example.com\"},"
+                + "\"password\":\"" + PASSWORD + "\"}";
+        mvc.perform(post("/api/auth/inscription").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/auth/inscription").contentType(MediaType.APPLICATION_JSON)
+                        .content(body.replace("first@example.com", "weak@example.com").replace(PASSWORD, "short")))
+                .andExpect(status().isBadRequest());
+        assertThat(clients.count()).isEqualTo(count);
+        String result = mvc.perform(post("/api/auth/inscription").contentType(MediaType.APPLICATION_JSON)
+                        .content(body.replace("first@example.com", "intruder@example.com")
+                                .replace("\"password\"", "\"role\":\"ADMIN\",\"password\"")))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.role").value("CLIENT"))
+                .andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/statistiques/catalogue").header("Authorization", "Bearer "
+                + JsonPath.read(result, "$.accessToken"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void profileWritesCannotChangeAnotherClientOrEscalateTheAccountRole() throws Exception {
+        String body = "{\"nom\":\"Updated\",\"prenom\":\"User\",\"email\":\"new@example.com\",\"role\":\"ADMIN\"}";
+        mvc.perform(put("/api/clients/" + second.clientId()).header("Authorization", bearer(first))
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/clients/" + first.clientId()).header("Authorization", bearer(first))
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
+        mvc.perform(post("/api/auth/connexion").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"new@example.com\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("CLIENT"));
+        mvc.perform(get("/api/clients/" + second.clientId()).header("Authorization", bearer(second)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("second@example.com"));
+    }
+
     private Session inscrire(String email) throws Exception {
         String body = "{\"client\":{\"nom\":\"Nom\",\"prenom\":\"Prenom\",\"email\":\"" + email
                 + "\"},\"password\":\"" + PASSWORD + "\"}";
