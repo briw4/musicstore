@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -91,6 +92,41 @@ class InstrumentSearchControllerTests {
     void searchesWithoutMatchesReturnEmptyArrays(String route, String parameter, String value) throws Exception {
         mvc.perform(get(API + "/" + route).param(parameter, value))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"marque", "type", "prix", "stock"})
+    void eachSearchRequiresItsParameter(String route) throws Exception {
+        mvc.perform(get(API + "/" + route)).andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", "\t"})
+    void blankBrandsAreRejected(String marque) throws Exception {
+        mvc.perform(get(API + "/marque").param("marque", marque)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void oversizedBrandsAreRejected() throws Exception {
+        mvc.perform(get(API + "/marque").param("marque", "a".repeat(256))).andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "UNKNOWN", "guitare", "1"})
+    void invalidTypesAreRejected(String type) throws Exception {
+        mvc.perform(get(API + "/type").param("type", type)).andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "-0.01", "abc", "NaN", "1000.001", "10000000000.00"})
+    void invalidPriceThresholdsAreRejected(String minimum) throws Exception {
+        mvc.perform(get(API + "/prix").param("minimum", minimum)).andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "-1", "1.5", "2147483648", "abc"})
+    void invalidStockThresholdsAreRejected(String seuil) throws Exception {
+        mvc.perform(get(API + "/stock").param("seuil", seuil)).andExpect(status().isBadRequest());
     }
 
     private Long create(String nom, String marque, TypeInstrument type, String prix, int stock) {
