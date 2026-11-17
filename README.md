@@ -1,6 +1,6 @@
 # Music Store
 
-Application Spring Boot pour le magasin de musique de M. Pierre Griffon, selon les cahiers des charges TP3 et TP4.
+Application Spring Boot pour le magasin de musique de M. Pierre Griffon.
 
 ## Prerequis
 
