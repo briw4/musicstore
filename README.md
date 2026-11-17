@@ -293,6 +293,11 @@ Le tri secondaire par identifiant stabilise les pages lorsque des valeurs sont e
 La reponse contient `contenu`, `page`, `taille`, `totalElements` et `totalPages`.
 Exemple : `/api/instruments/catalogue?marque=Fender&type=GUITARE&minimum=100&taille=5&tri=prix&direction=DESC`.
 
+## Documentation interactive
+
+Swagger UI est disponible sur `/swagger-ui/index.html` et la specification OpenAPI sur `/v3/api-docs`.
+Les filtres du catalogue sont presentes comme parametres de requete dans la documentation interactive.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
