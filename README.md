@@ -1,6 +1,6 @@
 # Music Store
 
-Application Spring Boot pour le magasin de musique de M. Pierre Griffon, selon le cahier des charges du TP3.
+Application Spring Boot pour le magasin de musique de M. Pierre Griffon, selon les cahiers des charges TP3 et TP4.
 
 ## Prerequis
 
@@ -12,9 +12,10 @@ Application Spring Boot pour le magasin de musique de M. Pierre Griffon, selon l
 
 - Java 21, Spring Boot 4.1.2, Maven Wrapper.
 - Spring Web MVC, Spring Validation, Spring Boot DevTools, Lombok.
+- Spring Data JPA et H2 pour la persistance des instruments.
 - Spring Boot Test pour les tests.
 
-La persistance utilisera H2 ou SQLite. Spring Security et JWT seront introduits dans une etape separee.
+La persistance utilise H2 embarque sur fichier. Spring Security et JWT seront introduits dans une etape separee.
 
 ## Verification
 
@@ -49,6 +50,28 @@ java -jar target/musicstore-0.0.1-SNAPSHOT.jar
 
 L'API est accessible sous `/api/instruments`. Une reponse HTTP 404 sur `/` est normale.
 
+## Base de donnees
+
+Executer les commandes depuis la racine du projet pour conserver le meme chemin de base.
+Le catalogue utilise `jdbc:h2:file:./data/musicstore`, avec les fichiers dans `data/`.
+H2 cree notamment `data/musicstore.mv.db`. Le dossier est ignore par Git.
+Les instruments restent disponibles apres l'arret et le redemarrage de l'application.
+
+Le schema est gere par `spring.jpa.hibernate.ddl-auto=update` pour conserver les donnees entre les lancements.
+La configuration des connexions se trouve dans `src/main/resources/application.properties`.
+Pour utiliser un autre fichier, definir `SPRING_DATASOURCE_URL`, par exemple sous PowerShell :
+
+```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:h2:file:./data/demo"
+.\mvnw.cmd spring-boot:run
+```
+
+Les tests Spring utilisent le profil `test` et une base H2 en memoire isolee par contexte.
+Le test de redemarrage utilise un fichier temporaire et verifie creation, modification et suppression entre quatre lancements.
+Les tests ne modifient pas la base locale `data/musicstore`.
+
+Les clients et les paniers restent en memoire a cette etape.
+
 ## API instruments
 
 | Methode | Route | Resultat |
@@ -77,6 +100,7 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/instruments/$($instrument.id)"
 
 Le meme corps JSON est utilise pour `PUT`. L'identifiant est genere par le serveur et ignore dans les corps des requetes.
 Le nom et la marque sont obligatoires et ne peuvent pas etre blancs.
+Le nom et la marque sont limites a 255 caracteres. La description accepte des textes longs.
 Le type est obligatoire et doit valoir `GUITARE`, `PIANO`, `BATTERIE` ou `ACCESSOIRE`, sinon `400 Bad Request`.
 Le prix est obligatoire, positif ou nul, avec au plus 10 chiffres entiers et 2 decimales.
 La quantite en stock est obligatoire et doit etre un entier entre 0 et 2147483647. La description est facultative.
@@ -98,7 +122,8 @@ Les erreurs utilisent le format `application/problem+json`. Les erreurs de valid
 }
 ```
 
-Les donnees sont stockees en memoire et perdues au redemarrage de l'application.
+Les instruments sont stockes en base H2. Les clients et les paniers sont perdus au redemarrage de l'application.
+Les modifications simultanees detectees par le verrouillage optimiste retournent `409 Conflict`.
 
 ## API clients
 
@@ -183,7 +208,7 @@ Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
 | --- | --- |
 | `controller` | Exposer les routes REST |
 | `service` | Appliquer les regles metier |
-| `repository` | Stocker et rechercher les donnees en memoire |
+| `repository` | Persister les instruments via JPA et gerer les autres donnees en memoire |
 | `entity` | Representer Instrument, Client, Panier et Commande |
 | `dto` | Definir les donnees echangees par l'API |
 | `mapper` | Convertir manuellement les entites et DTO |
@@ -194,8 +219,11 @@ Les tests se trouvent sous `src/test/java/fr/formation/musicstore`, avec des dos
 Le test initial verifie que le contexte Spring demarre.
 Les tests instruments, clients et paniers couvrent les repositories en memoire, les services et les routes REST avec validation et gestion des erreurs.
 Les tests paniers verifient aussi les totaux decimaux, les limites de stock et les ajouts concurrents.
+Les tests JPA verifient les operations en base, la precision des prix, les textes longs et le verrouillage optimiste.
+`Instrument` reste un objet metier immuable. `InstrumentJpaEntity` et son mapper portent la representation JPA.
+Le repository d'instruments en memoire est conserve uniquement dans les sources de test.
 
 ## Etat actuel
 
-Initialisation, instruments, clients et paniers implementes : entites, DTO, mappers manuels, repositories en memoire, services, controleurs REST, validation et tests.
-Les commandes, la persistance et la securite seront ajoutees dans les prochaines etapes.
+Initialisation, instruments, clients et paniers implementes, avec persistance JPA/H2 des instruments.
+Les commandes, la persistance des clients et la securite seront ajoutees dans les prochaines etapes.

@@ -12,7 +12,7 @@
 	<artifactId>musicstore</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>musicstore</name>
-	<description>Music store application for TP3</description>
+	<description>Music store application for TP3 and TP4</description>
 	<properties>
 		<java.version>21</java.version>
 	</properties>
