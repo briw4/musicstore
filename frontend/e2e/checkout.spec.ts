@@ -21,13 +21,16 @@ test('a visitor creates an account, adjusts their cart and places a real order',
   await page.getByRole('button', { name: `Augmenter ${productName}`, exact: true }).click();
   await expect(page.getByRole('article').getByText('3', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Diminuer ${productName}`, exact: true }).click();
+  await expect(page.getByRole('article').getByText('2', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('article').getByText('2', { exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('cart.png'), fullPage: true });
   await page.getByRole('button', { name: 'Passer commande', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmer ma commande', exact: true }).click();
   await expect(page).toHaveURL(/\/commandes\/\d+$/);
   await expect(page.getByRole('heading', { name: 'Votre commande est confirmée' })).toBeVisible();
   await expect(page.getByRole('heading', { name: productName, exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('order.png'), fullPage: true });
   const session = await page.evaluate(() => JSON.parse(sessionStorage.getItem('musicstore.session')!));
   const orders = await request.get(`/api/commandes/client/${session.clientId}`, { headers: { Authorization: `Bearer ${session.accessToken}` } });
   const history = await orders.json();
