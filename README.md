@@ -268,6 +268,14 @@ Les articles conservent leur nom et leur prix meme si le catalogue change ou si 
 Une commande validee suit les transitions `VALIDEE` puis `EXPEDIEE` puis `LIVREE`.
 Une transition interdite retourne `409 Conflict`; un identifiant inexistant retourne `404 Not Found`.
 
+## Jeu initial
+
+Au premier demarrage, un jeu de 10 instruments, 5 clients et 2 commandes est charge automatiquement.
+Le chargement est transactionnel et un marqueur en base empeche les doublons et un second retrait de stock.
+Les demarrages suivants conservent les modifications effectuees sur ces donnees.
+Pour desactiver le chargement, definir `MUSICSTORE_DEMO_ENABLED=false` ou lancer avec `--musicstore.demo.enabled=false`.
+Les profils de test et de verification des redemarrages ne chargent pas ce jeu.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
