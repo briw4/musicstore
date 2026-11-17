@@ -73,6 +73,22 @@ class JpaInstrumentRepositoryTests {
         assertThat(repository.findAll()).containsExactly(second);
     }
 
+    @Test
+    void databaseKeepsTheMaximumPriceLongDescriptionsAndEnumNames() {
+        Instrument input = instrument().withNom("n".repeat(255)).withMarque("m".repeat(255))
+                .withPrix(new BigDecimal("9999999999.99")).withQuantiteStock(Integer.MAX_VALUE)
+                .withDescription("Description detaillee. ".repeat(300));
+        Instrument created = repository.create(input);
+        entityManager.clear();
+
+        assertThat(repository.findById(created.getId())).contains(created);
+        assertThat(created).usingRecursiveComparison().ignoringFields("id").isEqualTo(input);
+        String storedType = (String) entityManager.createNativeQuery(
+                "select type from instruments where id = :id", String.class)
+                .setParameter("id", created.getId()).getSingleResult();
+        assertThat(storedType).isEqualTo("GUITARE");
+    }
+
     private Instrument instrument() {
         return new Instrument(null, "Guitare acoustique", "Yamaha", TypeInstrument.GUITARE,
                 new BigDecimal("199.90"), 3, "Guitare pour debutant");

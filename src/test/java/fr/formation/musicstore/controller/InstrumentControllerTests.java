@@ -140,6 +140,18 @@ class InstrumentControllerTests {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"nom", "marque"})
+    void oversizedTextFieldsAreRejectedBeforeWritingToTheDatabase(String field) throws Exception {
+        String invalid = VALID_INSTRUMENT.replaceAll("\"" + field + "\": \"[^\"]*\"",
+                "\"" + field + "\": \"" + "a".repeat(256) + "\"");
+
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content(invalid))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors." + field).exists());
+        assertThat(repository.findAll()).isEmpty();
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"-1", "199.999", "10000000000.00"})
     void invalidPricesAreRejected(String price) throws Exception {
         mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
