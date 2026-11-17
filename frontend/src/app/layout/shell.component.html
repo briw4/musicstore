@@ -1,0 +1,51 @@
+<a class="skip-link" href="#main-content">Aller au contenu</a>
+<mat-sidenav-container class="workspace">
+  <mat-sidenav id="navigation" class="sidebar" [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile() || mobileOpen()" (closedStart)="mobileOpen.set(false)">
+    <a class="brand" routerLink="/accueil" (click)="mobileOpen.set(false)" aria-label="Music Store, accueil">
+      <span class="brand-mark"><app-icon name="music" /></span>
+      <span>Music Store<span class="brand-caption">Au rythme de votre magasin</span></span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <p class="nav-heading">Votre espace</p>
+      <mat-nav-list>
+        <a mat-list-item routerLink="/accueil" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="home" />
+          <span matListItemTitle>Accueil</span>
+        </a>
+      </mat-nav-list>
+      <p class="nav-heading upcoming-heading">À venir</p>
+      <ul class="upcoming-list">
+        @for (item of upcoming; track item.label) {
+          <li><app-icon [name]="item.icon" /><span>{{ item.label }}</span></li>
+        }
+      </ul>
+    </nav>
+    <div class="sidebar-note">
+      <app-icon name="music" />
+      <p>Les bons instruments.<br>Les bonnes rencontres.</p>
+    </div>
+  </mat-sidenav>
+  <mat-sidenav-content class="workspace-content">
+    <header class="toolbar">
+      <div class="toolbar-title">
+        @if (isMobile()) {
+          <button mat-icon-button type="button" aria-label="Ouvrir le menu"
+            aria-controls="navigation" [attr.aria-expanded]="mobileOpen()"
+            (click)="mobileOpen.set(!mobileOpen())"><app-icon name="menu" /></button>
+        }
+        <span>Music Store</span><span class="toolbar-divider" aria-hidden="true">/</span>
+        <span class="toolbar-subtitle">Votre espace</span>
+      </div>
+      <span class="store-badge"><app-icon name="music" /><span>La musique nous réunit</span></span>
+    </header>
+    <main id="main-content" tabindex="-1"><router-outlet /></main>
+    <footer>
+      <span>Music Store</span>
+      <a href="/swagger-ui/index.html" target="_blank" rel="noopener">
+        Documentation de l'API <app-icon name="external" /><span class="sr-only"> (nouvel onglet)</span>
+      </a>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>
