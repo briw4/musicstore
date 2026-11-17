@@ -250,6 +250,24 @@ Un client, panier ou instrument inexistant, ou une ligne absente lors du retrait
 Un stock insuffisant retourne `409 Conflict`, au format `application/problem+json`.
 Une operation refusee ne modifie pas le panier.
 
+## Commandes
+
+| Methode | Route | Usage |
+| --- | --- | --- |
+| `POST` | `/api/commandes` | Creer depuis `{"panierId":1}`, retour `201` |
+| `GET` | `/api/commandes/{id}` | Consulter une commande |
+| `GET` | `/api/commandes/client/{clientId}` | Historique d'un client |
+| `GET` | `/api/commandes` | Historique global |
+| `PATCH` | `/api/commandes/{id}/statut` | Corps `{"statut":"EXPEDIEE"}` |
+
+La validation relit les prix et les stocks courants, fige les articles et diminue le stock dans la meme transaction.
+Le panier est vide seulement apres la validation de la transaction. Une erreur conserve son contenu.
+Une commande vide ou un stock insuffisant retourne `409 Conflict`.
+Les creations concurrentes ne peuvent pas vendre plus que le stock disponible.
+Les articles conservent leur nom et leur prix meme si le catalogue change ou si un instrument est supprime.
+Une commande validee suit les transitions `VALIDEE` puis `EXPEDIEE` puis `LIVREE`.
+Une transition interdite retourne `409 Conflict`; un identifiant inexistant retourne `404 Not Found`.
+
 ## Architecture
 
 Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
