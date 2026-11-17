@@ -31,6 +31,18 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/account/profile.component').then((m) => m.ProfileComponent),
       },
       {
+        path: 'panier', title: 'Mon panier | Music Store', canActivate: [authGuard],
+        loadComponent: () => import('./pages/cart/cart.component').then((m) => m.CartComponent),
+      },
+      {
+        path: 'commandes', title: 'Mes commandes | Music Store', canActivate: [authGuard],
+        loadComponent: () => import('./pages/orders/orders.component').then((m) => m.OrdersComponent),
+      },
+      {
+        path: 'commandes/:id', title: 'Ma commande | Music Store', canActivate: [authGuard],
+        loadComponent: () => import('./pages/orders/order.component').then((m) => m.OrderComponent),
+      },
+      {
         path: '**', title: 'Page introuvable | Music Store',
         loadComponent: () => import('./pages/not-found.component').then((m) => m.NotFoundComponent),
       },

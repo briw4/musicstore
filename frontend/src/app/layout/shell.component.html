@@ -6,7 +6,7 @@
     [opened]="!isMobile() || mobileOpen()" (closedStart)="mobileOpen.set(false)">
     <a class="brand" routerLink="/accueil" (click)="mobileOpen.set(false)" aria-label="Music Store, accueil">
       <span class="brand-mark"><app-icon name="music" /></span>
-      <span>Music Store<span class="brand-caption">Au rythme de votre magasin</span></span>
+      <span>Music Store<span class="brand-caption">Au rythme de vos envies</span></span>
     </a>
     <nav aria-label="Navigation principale">
       <p class="nav-heading">Votre espace</p>
@@ -24,13 +24,15 @@
           ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
           <app-icon matListItemIcon name="clients" /><span matListItemTitle>Mon compte</span>
         </a>
+        <a mat-list-item routerLink="/panier" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="cart" /><span matListItemTitle>Mon panier @if (cart.count()) { ({{ cart.count() }}) }</span>
+        </a>
+        <a mat-list-item routerLink="/commandes" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="orders" /><span matListItemTitle>Mes commandes</span>
+        </a>
       </mat-nav-list>
-      <p class="nav-heading upcoming-heading">À venir</p>
-      <ul class="upcoming-list">
-        @for (item of upcoming; track item.label) {
-          <li><app-icon [name]="item.icon" /><span>{{ item.label }}</span></li>
-        }
-      </ul>
     </nav>
     <div class="sidebar-note">
       <app-icon name="music" />
@@ -55,9 +57,7 @@
     <main #mainContent id="main-content" tabindex="-1"><router-outlet /></main>
     <footer>
       <span>Music Store</span>
-      <a href="/swagger-ui/index.html" target="_blank" rel="noopener">
-        Documentation de l'API <app-icon name="external" /><span class="sr-only"> (nouvel onglet)</span>
-      </a>
+      <a routerLink="/catalogue">Découvrir nos instruments</a>
     </footer>
   </mat-sidenav-content>
 </mat-sidenav-container>

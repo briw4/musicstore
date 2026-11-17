@@ -8,6 +8,7 @@ const paths = {
   clients: 'M9 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3M17 4a4 4 0 0 1 0 7M18 14a5 5 0 0 1 4 5v2',
   chart: 'M4 4v16h17M8 16v-5M13 16V7M18 16v-3',
   menu: 'M4 6h16M4 12h16M4 18h16',
+  cart: 'M3 3h2l3 13h11l2-9H6M9 21h.01M18 21h.01',
   external: 'M14 3h7v7M21 3 11 13M10 3H4v17h17v-6',
 } as const;
 

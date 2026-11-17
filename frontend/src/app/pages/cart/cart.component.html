@@ -38,6 +38,7 @@
         } @else { <button mat-flat-button [disabled]="cart.busy() || uncertain()" (click)="checkout()">Passer commande</button> }
         <a mat-button routerLink="/catalogue">Continuer mes achats</a>
         <p class="summary-note">Les articles ne sont pas réservés avant la validation.</p>
+        <p class="summary-note">La validation enregistre une commande, sans paiement en ligne.</p>
       </aside>
     </div>
   } @else {
