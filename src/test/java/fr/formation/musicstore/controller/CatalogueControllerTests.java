@@ -1,0 +1,57 @@
+package fr.formation.musicstore.controller;
+
+import java.math.BigDecimal;
+import fr.formation.musicstore.entity.*;
+import fr.formation.musicstore.repository.InstrumentRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:catalogue-${random.uuid};DB_CLOSE_DELAY=-1")
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+class CatalogueControllerTests {
+    @Autowired private MockMvc mvc;
+    @Autowired private InstrumentRepository instruments;
+
+    @BeforeEach
+    void prepare() {
+        instruments.findAll().forEach(item -> instruments.deleteById(item.getId()));
+        create("Fender", TypeInstrument.GUITARE, "10.00", 1);
+        create("Fender", TypeInstrument.GUITARE, "20.00", 2);
+        create("Yamaha", TypeInstrument.PIANO, "30.00", 0);
+        create("Fender", TypeInstrument.PIANO, "40.00", 10);
+    }
+
+    @Test
+    void allCriteriaAreCombinedWithAnd() throws Exception {
+        mvc.perform(get("/api/instruments/catalogue").param("marque", " fEnDeR ").param("type", "GUITARE")
+                        .param("minimum", "10.00").param("seuil", "5"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.contenu[0].prix").value(20.00));
+    }
+
+    @Test
+    void descendingSortAndPaginationHaveStableMetadata() throws Exception {
+        mvc.perform(get("/api/instruments/catalogue").param("tri", "prix").param("direction", "DESC")
+                        .param("taille", "2").param("page", "0"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(4))
+                .andExpect(jsonPath("$.totalPages").value(2)).andExpect(jsonPath("$.contenu[0].prix").value(40.00))
+                .andExpect(jsonPath("$.contenu[1].prix").value(30.00));
+        mvc.perform(get("/api/instruments/catalogue").param("tri", "prix").param("direction", "DESC")
+                        .param("taille", "2").param("page", "1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.contenu[0].prix").value(20.00));
+        mvc.perform(get("/api/instruments/catalogue").param("page", "999"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.contenu").isEmpty());
+    }
+
+    private void create(String marque, TypeInstrument type, String prix, int stock) {
+        instruments.create(new Instrument(null, "Produit", marque, type, new BigDecimal(prix), stock, null));
+    }
+}
