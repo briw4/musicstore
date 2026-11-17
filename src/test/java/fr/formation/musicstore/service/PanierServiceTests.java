@@ -121,4 +121,29 @@ class PanierServiceTests {
                 .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("Instrument");
         assertThat(service.consulter(panier.id())).isEqualTo(panier);
     }
+
+    @Test
+    void retirerRemovesTheEntireLineEvenAfterTheInstrumentWasDeleted() {
+        var panier = service.creer(client.getId());
+        service.ajouterInstrument(panier.id(), instrument.getId(), 3);
+        instruments.deleteById(instrument.getId());
+
+        var updated = service.retirerInstrument(panier.id(), instrument.getId());
+
+        assertThat(updated.articles()).isEmpty();
+        assertThat(updated.montantTotal()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(service.consulter(panier.id())).isEqualTo(updated);
+    }
+
+    @Test
+    void retirerRejectsUnknownCartsAndLinesWithoutChangingTheCart() {
+        var panier = service.creer(client.getId());
+        var previous = service.ajouterInstrument(panier.id(), instrument.getId(), 1);
+
+        assertThatThrownBy(() -> service.retirerInstrument(Long.MAX_VALUE, instrument.getId()))
+                .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("Panier");
+        assertThatThrownBy(() -> service.retirerInstrument(panier.id(), Long.MAX_VALUE))
+                .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("absent du panier");
+        assertThat(service.consulter(panier.id())).isEqualTo(previous);
+    }
 }
