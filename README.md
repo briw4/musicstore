@@ -47,7 +47,57 @@ Apres `verify`, le JAR peut aussi etre lance directement :
 java -jar target/musicstore-0.0.1-SNAPSHOT.jar
 ```
 
-Aucune route metier n'est implementee a cette etape. Une reponse HTTP 404 sur `/` est donc normale.
+L'API est accessible sous `/api/instruments`. Une reponse HTTP 404 sur `/` est normale.
+
+## API instruments
+
+| Methode | Route | Resultat |
+| --- | --- | --- |
+| `GET` | `/api/instruments` | Liste des instruments, `200 OK` |
+| `GET` | `/api/instruments/{id}` | Instrument et stock disponible, `200 OK` |
+| `POST` | `/api/instruments` | Creation, `201 Created` avec en-tete `Location` |
+| `PUT` | `/api/instruments/{id}` | Remplacement des informations, `200 OK` |
+| `DELETE` | `/api/instruments/{id}` | Suppression, `204 No Content` |
+
+Exemple de creation sous PowerShell :
+
+```powershell
+$body = @{
+    nom = "Guitare acoustique"
+    marque = "Yamaha"
+    type = "GUITARE"
+    prix = 199.90
+    quantiteStock = 3
+    description = "Guitare pour debutant"
+} | ConvertTo-Json
+
+$instrument = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/instruments" -ContentType "application/json" -Body $body
+Invoke-RestMethod -Uri "http://localhost:8080/api/instruments/$($instrument.id)"
+```
+
+Le meme corps JSON est utilise pour `PUT`. L'identifiant est genere par le serveur et ignore dans les corps des requetes.
+Le nom, la marque et le type sont obligatoires et ne peuvent pas etre blancs.
+Le prix est obligatoire, positif ou nul, avec au plus 10 chiffres entiers et 2 decimales.
+La quantite en stock est obligatoire et doit etre un entier entre 0 et 2147483647. La description est facultative.
+
+Un instrument inexistant retourne `404 Not Found`, y compris pour `PUT` et `DELETE`.
+Un JSON invalide, un identifiant non numerique ou des donnees invalides retournent `400 Bad Request`.
+Les erreurs utilisent le format `application/problem+json`. Les erreurs de validation incluent un objet `errors` par champ :
+
+```json
+{
+  "type": "about:blank",
+  "title": "Erreur de validation",
+  "status": 400,
+  "detail": "Les donnees fournies sont invalides",
+  "instance": "/api/instruments",
+  "errors": {
+    "quantiteStock": "La quantite en stock doit etre positive ou nulle"
+  }
+}
+```
+
+Les donnees sont stockees en memoire et perdues au redemarrage de l'application.
 
 ## Architecture
 
@@ -66,8 +116,9 @@ Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
 
 Les tests se trouvent sous `src/test/java/fr/formation/musicstore`, avec des dossiers pour les controllers, services et repositories.
 Le test initial verifie que le contexte Spring demarre.
+Les tests instruments couvrent le repository en memoire, les operations du service et les routes REST avec validation et gestion des erreurs.
 
 ## Etat actuel
 
-Initialisation uniquement : point d'entree Spring Boot, dependances, configuration minimale, structure des couches et test de demarrage.
-Les fonctionnalites Instrument, Client, Panier et Commande seront ajoutees dans les prochaines etapes.
+Initialisation et gestion des instruments implementees : entite, DTO, mapper manuel, repository en memoire, service, controleur REST, validation et tests.
+Les fonctionnalites Client, Panier et Commande seront ajoutees dans les prochaines etapes.
