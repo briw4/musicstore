@@ -1,6 +1,8 @@
 package fr.formation.musicstore.controller;
 
 import fr.formation.musicstore.repository.ClientRepository;
+import fr.formation.musicstore.repository.SpringDataClientRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +41,13 @@ class ClientControllerTests {
 
     @Autowired
     private ClientRepository repository;
+    @Autowired
+    private SpringDataClientRepository records;
+
+    @BeforeEach
+    void clearClients() {
+        records.deleteAll();
+    }
 
     @Test
     void createReadAndUpdateAClient() throws Exception {
@@ -109,5 +118,51 @@ class ClientControllerTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.email").exists());
         assertThat(repository.findAll()).hasSize(count);
+    }
+
+    @Test
+    void lookupIgnoresCaseAndReturnsTheNormalizedAddress() throws Exception {
+        String location = creerClient(VALID_CLIENT.replace("jean.dupont@example.com", "JEAN.DUPONT@EXAMPLE.COM"));
+        int id = Integer.parseInt(location.substring(location.lastIndexOf('/') + 1));
+
+        mvc.perform(get(API + "/recherche").param("email", "JEAN.DUPONT@EXAMPLE.COM"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.email").value("jean.dupont@example.com"));
+        mvc.perform(get(API + "/recherche").param("email", "missing@example.com"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void duplicateCreationReturnsConflictWithoutAddingAClient() throws Exception {
+        creerClient(VALID_CLIENT);
+
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_CLIENT.replace("jean.dupont@example.com", "JEAN.DUPONT@EXAMPLE.COM")))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(409));
+        assertThat(repository.findAll()).hasSize(1);
+    }
+
+    @Test
+    void duplicateUpdatePreservesTheClientAndItsOwnAddressRemainsAllowed() throws Exception {
+        String first = creerClient(VALID_CLIENT);
+        String second = creerClient(VALID_CLIENT.replace("jean.dupont@example.com", "second@example.com"));
+
+        mvc.perform(put(second).contentType(MediaType.APPLICATION_JSON).content(VALID_CLIENT.replace("Dupont", "Wrong")))
+                .andExpect(status().isConflict());
+        mvc.perform(get(second)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nom").value("Dupont"))
+                .andExpect(jsonPath("$.email").value("second@example.com"));
+        mvc.perform(put(first).contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_CLIENT.replace("jean.dupont@example.com", "JEAN.DUPONT@EXAMPLE.COM")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("jean.dupont@example.com"));
+    }
+
+    private String creerClient(String body) throws Exception {
+        return mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andReturn().getResponse().getHeader("Location");
     }
 }
