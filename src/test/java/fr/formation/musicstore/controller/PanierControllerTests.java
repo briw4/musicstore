@@ -9,6 +9,8 @@ import fr.formation.musicstore.repository.ClientRepository;
 import fr.formation.musicstore.repository.InstrumentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -19,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -90,11 +93,52 @@ class PanierControllerTests {
 
         mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(ajout(3)))
                 .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.detail").value("Stock insuffisant pour l'instrument : " + instrumentId));
         mvc.perform(get(location)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.articles[0].quantite").value(3))
                 .andExpect(jsonPath("$.montantTotal").value(59.70));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1", "null", "1.5", "2147483648"})
+    void invalidQuantitiesReturnBadRequestWithoutChangingTheCart(String quantite) throws Exception {
+        String location = creerPanier();
+        String body = ajout(1).replace("\"quantite\":1", "\"quantite\":" + quantite);
+
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(location)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.articles").isEmpty())
+                .andExpect(jsonPath("$.montantTotal").value(0));
+    }
+
+    @Test
+    void missingFieldsReturnValidationErrors() throws Exception {
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.clientId").exists());
+        String location = creerPanier();
+
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.instrumentId").exists())
+                .andExpect(jsonPath("$.errors.quantite").exists());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1"})
+    void nonPositiveClientAndInstrumentIdsAreRejected(String id) throws Exception {
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content("{\"clientId\":" + id + "}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.clientId").exists());
+        String location = creerPanier();
+        String body = "{\"instrumentId\":" + id + ",\"quantite\":1}";
+
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.instrumentId").exists());
     }
 
     private String creerPanier() throws Exception {
