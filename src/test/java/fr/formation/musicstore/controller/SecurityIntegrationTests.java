@@ -106,6 +106,14 @@ class SecurityIntegrationTests {
         mvc.perform(post("/api/paniers/" + cartId + "/instruments").header("Authorization", bearer(first))
                 .contentType(MediaType.APPLICATION_JSON).content(article)).andExpect(status().isOk());
         mvc.perform(get("/api/paniers/" + cartId).header("Authorization", bearer(second))).andExpect(status().isForbidden());
+        mvc.perform(put("/api/paniers/" + cartId + "/instruments/" + instrumentId)
+                        .header("Authorization", bearer(second)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantite\":2}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/paniers/" + cartId + "/instruments/" + instrumentId)
+                        .header("Authorization", bearer(first)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantite\":1}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.articles[0].quantite").value(1));
         mvc.perform(delete("/api/paniers/" + cartId + "/instruments/" + instrumentId)
                 .header("Authorization", bearer(second))).andExpect(status().isForbidden());
         String checkout = "{\"panierId\":" + cartId + "}";

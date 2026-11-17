@@ -10,12 +10,13 @@ import { Instrument, typeLabel } from '../../core/catalogue.models';
 import { CatalogueService } from '../../core/catalogue.service';
 import { apiError } from '../../core/api-error';
 import { ProductImageComponent } from '../../shared/product-image.component';
+import { AddToCartComponent } from '../../shared/add-to-cart.component';
 
 interface InstrumentState { loading: boolean; instrument?: Instrument; error?: string; }
 
 @Component({
   selector: 'app-instrument',
-  imports: [CurrencyPipe, RouterLink, MatButtonModule, ProductImageComponent],
+  imports: [CurrencyPipe, RouterLink, MatButtonModule, ProductImageComponent, AddToCartComponent],
   templateUrl: './instrument.component.html',
   styleUrl: './instrument.component.scss',
 })

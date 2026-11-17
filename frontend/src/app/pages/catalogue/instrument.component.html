@@ -21,6 +21,7 @@
           <div><dt>Famille</dt><dd>{{ typeLabel(instrument.type) }}</dd></div>
           <div><dt>Référence magasin</dt><dd>#{{ instrument.id }}</dd></div></dl>
         <p class="photo-note">Visuel du modèle ou d'une variante de la gamme.</p>
+        <app-add-to-cart [instrument]="instrument" />
       </div>
     </article>
   }
