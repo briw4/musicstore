@@ -1,4 +1,6 @@
-<a class="skip-link" href="#main-content">Aller au contenu</a>
+<a class="skip-link" href="#main-content" (click)="$event.preventDefault(); mainContent.focus()">
+  Aller au contenu
+</a>
 <mat-sidenav-container class="workspace">
   <mat-sidenav id="navigation" class="sidebar" [mode]="isMobile() ? 'over' : 'side'"
     [opened]="!isMobile() || mobileOpen()" (closedStart)="mobileOpen.set(false)">
@@ -40,7 +42,7 @@
       </div>
       <span class="store-badge"><app-icon name="music" /><span>La musique nous réunit</span></span>
     </header>
-    <main id="main-content" tabindex="-1"><router-outlet /></main>
+    <main #mainContent id="main-content" tabindex="-1"><router-outlet /></main>
     <footer>
       <span>Music Store</span>
       <a href="/swagger-ui/index.html" target="_blank" rel="noopener">

@@ -33,6 +33,7 @@ test('keyboard users can skip navigation', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Aller au contenu' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
+  await expect(page).toHaveURL(/\/accueil$/);
 });
 
 test('mobile drawer closes on Escape and navigation and restores focus', async ({ page, isMobile }) => {
