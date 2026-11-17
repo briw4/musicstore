@@ -1,5 +1,6 @@
 package fr.formation.musicstore.repository;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import fr.formation.musicstore.entity.Instrument;
+import fr.formation.musicstore.entity.TypeInstrument;
 
 public class InMemoryInstrumentRepository implements InstrumentRepository {
 
@@ -31,6 +33,26 @@ public class InMemoryInstrumentRepository implements InstrumentRepository {
         return instruments.values().stream()
                 .sorted(Comparator.comparing(Instrument::getId))
                 .toList();
+    }
+
+    @Override
+    public List<Instrument> findByMarque(String marque) {
+        return findAll().stream().filter(instrument -> instrument.getMarque().equalsIgnoreCase(marque.strip())).toList();
+    }
+
+    @Override
+    public List<Instrument> findByType(TypeInstrument type) {
+        return findAll().stream().filter(instrument -> instrument.getType() == type).toList();
+    }
+
+    @Override
+    public List<Instrument> findByPrixGreaterThan(BigDecimal minimum) {
+        return findAll().stream().filter(instrument -> instrument.getPrix().compareTo(minimum) > 0).toList();
+    }
+
+    @Override
+    public List<Instrument> findByQuantiteStockLessThan(int seuil) {
+        return findAll().stream().filter(instrument -> instrument.getQuantiteStock() < seuil).toList();
     }
 
     @Override

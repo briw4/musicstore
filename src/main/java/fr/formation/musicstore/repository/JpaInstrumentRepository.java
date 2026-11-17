@@ -1,9 +1,11 @@
 package fr.formation.musicstore.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 import fr.formation.musicstore.entity.Instrument;
+import fr.formation.musicstore.entity.TypeInstrument;
 import fr.formation.musicstore.mapper.InstrumentPersistenceMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -32,6 +34,26 @@ public class JpaInstrumentRepository implements InstrumentRepository {
     @Override
     public List<Instrument> findAll() {
         return records.findAll(Sort.by("id")).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<Instrument> findByMarque(String marque) {
+        return records.findByMarqueIgnoreCaseOrderByIdAsc(marque.strip()).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<Instrument> findByType(TypeInstrument type) {
+        return records.findByTypeOrderByIdAsc(type).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<Instrument> findByPrixGreaterThan(BigDecimal minimum) {
+        return records.findByPrixGreaterThanOrderByIdAsc(minimum).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<Instrument> findByQuantiteStockLessThan(int seuil) {
+        return records.findByQuantiteStockLessThanOrderByIdAsc(seuil).stream().map(mapper::toDomain).toList();
     }
 
     @Override
