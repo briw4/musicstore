@@ -18,6 +18,11 @@ test('real catalogue supports paging, photographs and product details', async ({
   await expect(page.getByText('Référence magasin')).toBeVisible();
   await page.reload();
   await expect(page.getByText('Référence magasin')).toBeVisible();
+  await page.route('**/images/instruments/*.jpg', (route) => route.abort());
+  await page.reload();
+  const fallback = page.getByRole('img', { name: 'Photo non disponible', exact: true });
+  await expect(fallback).toBeVisible();
+  await expect.poll(() => fallback.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });
 
 test('combined filters, sorting, reload and reset use real server results', async ({ page }) => {

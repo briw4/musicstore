@@ -2,6 +2,27 @@ import { expect, test } from '@playwright/test';
 
 const password = 'ClientMusicStore-2026!';
 
+test('invalid and expired saved sessions cannot open private profiles', async ({ page, request }, testInfo) => {
+  const response = await request.post('/api/auth/inscription', { data: {
+    client: { nom: 'Session', prenom: 'Test', email: `token-${testInfo.project.name}-${Date.now()}@example.com` }, password,
+  } });
+  expect(response.status()).toBe(201);
+  const token = await response.json();
+  await page.goto('/');
+  await page.evaluate((token) => sessionStorage.setItem('musicstore.session', JSON.stringify({
+    ...token, accessToken: token.accessToken.slice(0, -5) + 'AAAAA', expiresAt: Date.now() + 60_000,
+  })), token);
+  await page.goto('/compte');
+  await expect(page).toHaveURL(/\/connexion\?.*expiree=true/);
+  expect(await page.evaluate(() => sessionStorage.getItem('musicstore.session'))).toBeNull();
+  await page.evaluate((token) => sessionStorage.setItem('musicstore.session', JSON.stringify({
+    ...token, expiresAt: Date.now() - 1000,
+  })), token);
+  await page.goto('/compte');
+  await expect(page.getByRole('heading', { name: 'Connectez-vous', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('musicstore.session'))).toBeNull();
+});
+
 test('a client registers, reloads their profile, logs out and logs back in', async ({ page }, testInfo) => {
   const email = `ui-${testInfo.project.name}-${Date.now()}@example.com`;
   await page.goto('/inscription?retour=/compte');
