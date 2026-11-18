@@ -1,32 +1,30 @@
 .workspace { min-height: 100dvh; background: var(--store-background); }
-.sidebar { width: 270px; border: 0; border-radius: 18px; background: white; }
+.sidebar { width: 270px; border: 1px solid var(--store-border); border-radius: 4px; background: var(--store-surface); }
 .brand { display: flex; gap: 12px; align-items: center; padding: 32px 24px;
-  color: var(--store-ink); text-decoration: none; font-size: 21px; font-weight: 700; }
+  color: var(--store-ink); text-decoration: none; font-family: var(--store-heading-font); font-size: 20px; font-weight: 500; }
 .brand-mark { display: grid; place-items: center; width: 43px; height: 43px;
-  background: var(--store-primary); color: white; border-radius: 13px; }
+  border: 1px solid var(--store-primary); outline: 1px solid var(--store-accent); outline-offset: 3px;
+  color: var(--store-primary); border-radius: 50%; font-size: 33px; flex-shrink: 0; }
 .brand-caption { display: block; font-size: 10px; font-weight: 500;
-  margin-top: 5px; color: var(--store-muted); }
+  margin-top: 6px; color: var(--store-muted); font-family: 'Plus Jakarta Sans', sans-serif; }
 .nav-heading { margin: 18px 26px 6px; font-size: 12px; font-weight: 700; }
 mat-nav-list { padding: 4px 12px; }
-.active-link { background: #e5f3fc; border-radius: 9px;
-  --mdc-list-list-item-label-text-color: #006caf;
-  --mdc-list-list-item-leading-icon-color: #006caf; }
-.upcoming-heading { margin-top: 30px; color: var(--store-muted); }
-.upcoming-list { list-style: none; padding: 0 26px; margin: 12px 0; color: var(--store-muted); }
-.upcoming-list li { display: flex; align-items: center; gap: 18px;
-  min-height: 50px; font-size: 14px; }
-.sidebar-note { margin: 48px 20px 24px; padding: 20px; border-radius: 12px; background: #fff0e9; }
-.sidebar-note app-icon { color: #945332; }
-.sidebar-note p { font-size: 12px; line-height: 1.8; margin: 8px 0 0; }
+.active-link { background: var(--store-panel); border-radius: 3px;
+  --mdc-list-list-item-label-text-color: var(--store-primary);
+  --mdc-list-list-item-leading-icon-color: var(--store-primary); }
+.sidebar-note { margin: 48px 26px 24px; padding-top: 22px; border-top: 1px solid var(--store-border); }
+.sidebar-note p { font-size: 12px; line-height: 1.8; color: var(--store-muted); margin: 0; }
+.sidebar-note strong { color: var(--store-ink); font-family: var(--store-heading-font); font-size: 19px; font-weight: 500; }
 .workspace-content { padding: 20px 28px 0; }
 .toolbar { min-height: 74px; display: flex; justify-content: space-between;
-  align-items: center; gap: 16px; padding: 0 26px; background: white; border-radius: 16px; }
+  align-items: center; gap: 16px; padding: 0 26px; background: var(--store-surface);
+  border: 1px solid var(--store-border); border-bottom: 3px double var(--store-accent); border-radius: 3px; }
 .toolbar-title { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; }
 .toolbar-divider, .toolbar-subtitle { color: var(--store-muted); font-weight: 400; }
-.store-badge { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--store-muted); }
 main { max-width: 1240px; margin: 36px auto 0; }
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
-  max-width: 1240px; margin: 32px auto; font-size: 11px; color: var(--store-muted); }
+  max-width: 1240px; margin: 32px auto; padding-top: 18px; border-top: 1px solid var(--store-border);
+  font-size: 11px; color: var(--store-muted); }
 footer a { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
 footer app-icon { width: 13px; height: 13px; }
 @media (min-width: 900px) {
@@ -34,10 +32,10 @@ footer app-icon { width: 13px; height: 13px; }
   .workspace-content { margin-left: 290px !important; }
 }
 @media (max-width: 899px) {
-  .sidebar { border-radius: 0 18px 18px 0; }
+  .sidebar { border-radius: 0; }
   .workspace-content { padding: 16px; }
   .toolbar { min-height: 64px; padding: 0 12px; }
-  .toolbar-title { gap: 8px; }
-  .store-badge, .toolbar-subtitle, .toolbar-divider { display: none; }
+  .toolbar-title { gap: 8px; font-size: 12px; }
+  .toolbar-subtitle, .toolbar-divider { display: none; }
   main { margin-top: 26px; }
 }
