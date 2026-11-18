@@ -30,7 +30,7 @@ Le proxy de developpement transmet `/api/**`, `/v3/api-docs` et `/swagger-ui/**`
 a Spring Boot sur `http://localhost:8080`. Le chemin `/swagger-ui.html` est aussi couvert.
 La cible est configurable avec `MUSICSTORE_API_TARGET` dans [proxy.conf.cjs](proxy.conf.cjs).
 Les futurs services HTTP utiliseront des URL relatives `/api/...`, sans changer CORS.
-La documentation de l'API depuis le pied de page necessite que Spring Boot soit lance.
+La documentation de l'API reste disponible sur `/swagger-ui/index.html` lorsque Spring Boot est lance.
 
 ## Verification
 
@@ -45,7 +45,11 @@ Construire d'abord le JAR avec le Maven Wrapper depuis la racine du depot.
 Les tests lancent leur propre backend sur 18080, avec H2 en memoire et donnees initiales,
 et Angular sur 4300. Ils ne modifient pas la base locale ni les serveurs sur 4200/8080.
 Les tests couvrent les routes, les recherches combinees, le tri, la pagination,
-les photos, les erreurs reseau, le clavier et le menu mobile.
+les photos, les erreurs reseau, le clavier et le menu mobile. Le parcours client
+teste l'inscription, la connexion, le panier, les quantites, le retrait d'articles,
+la validation d'une commande et la consultation de son historique.
+Les tests couvrent aussi les sessions invalides, les conflits de stock, la perte
+de la reponse de confirmation et l'isolation entre deux comptes.
 Les captures se trouvent dans `test-results/`, ignore par Git.
 
 Audit au 18 novembre 2026 : `npm audit --omit=dev` ne signale aucune vulnerabilite.
@@ -76,3 +80,15 @@ dans `sessionStorage`, expire automatiquement et est effacee a la deconnexion.
 Les mots de passe ne sont jamais sauvegardes dans le navigateur. Les appels `/api/`
 portent le JWT; une reponse 401 invalide la session et invite a se reconnecter.
 Un retour apres connexion accepte uniquement les routes locales du magasin.
+
+`/panier` permet d'ajouter des articles depuis leur fiche, de modifier les quantites,
+de retirer une ligne et de confirmer une commande. Les prix, totaux et stocks
+proviennent du serveur. Les appels en cours bloquent les doubles soumissions.
+`/commandes` montre l'historique du compte connecte; `/commandes/:id` affiche
+les articles et les prix enregistres lors de l'achat. Une reponse de confirmation
+perdue invite a consulter cet historique avant de refaire une tentative.
+
+La validation enregistre une commande dans H2. Aucun paiement en ligne n'est integre.
+Les paniers restent en memoire sur le serveur; un redemarrage peut les vider.
+Le navigateur conserve leur identifiant par compte et recree un panier si cet
+identifiant n'existe plus. Les commandes, profils et comptes restent persistants.

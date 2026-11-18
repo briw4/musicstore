@@ -63,6 +63,8 @@ npm start
 
 Ouvrir <http://127.0.0.1:4200>. Le proxy transmet les routes API et Swagger au backend sur le port 8080.
 L'accueil, le catalogue avec photos et les fiches instrument sont disponibles.
+Les clients peuvent s'inscrire, se connecter, gerer leur panier et confirmer
+une commande, puis consulter leur historique personnel. Aucun paiement en ligne n'est integre.
 Le [guide frontend](frontend/README.md) decrit le build, les tests navigateur et la provenance du template.
 
 ## Base de donnees
