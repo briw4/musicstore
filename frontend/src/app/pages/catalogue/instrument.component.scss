@@ -1,18 +1,18 @@
-.back-link { display: inline-block; color: #006caf; font-size: 12px; margin-bottom: 24px; }
+.back-link { display: inline-block; color: var(--store-primary); font-size: 12px; margin-bottom: 24px; }
 .instrument-detail { display: grid; grid-template-columns: 1.1fr 1fr; overflow: hidden; }
 .detail-photo { min-height: 440px; padding: 20px; }
-.detail-copy { padding: 40px; border-left: 1px solid #e5eaef; }
+.detail-copy { padding: 40px; border-left: 1px solid var(--store-border); }
 .detail-family { color: var(--store-muted); font-size: 12px; }
 .detail-brand { font-weight: 600; font-size: 14px; margin: 28px 0 8px; }
 h1 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -1px; margin: 0 0 28px; }
 .detail-price { font-size: 28px; font-weight: 700; margin: 20px 0; }
 .detail-description { line-height: 1.9; color: var(--store-muted); white-space: pre-line; }
 dl { margin: 30px 0; font-size: 12px; }
-dl > div { display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid #e5eaef; }
+dl > div { display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--store-border); }
 dt { color: var(--store-muted); } dd { margin: 0; }
 .photo-note { font-size: 10px; color: var(--store-muted); line-height: 1.8; }
 @media (max-width: 700px) {
   .instrument-detail { grid-template-columns: 1fr; }
   .detail-photo { min-height: 280px; height: 280px; padding: 0; }
-  .detail-copy { padding: 28px; border-left: 0; border-top: 1px solid #e5eaef; }
+  .detail-copy { padding: 28px; border-left: 0; border-top: 1px solid var(--store-border); }
 }
