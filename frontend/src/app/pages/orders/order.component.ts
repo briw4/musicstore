@@ -28,7 +28,7 @@ interface OrderState { order?: Order; error?: string; loading: boolean; }
             <span class="order-status">{{ statuses[order.statut] }}</span></div>
           @for (line of order.articles; track line.instrumentId) {
             <article class="receipt-line">
-              <div class="receipt-photo"><app-product-image [instrument]="line" /></div>
+              <div class="receipt-photo"><app-product-image [instrument]="line" [compact]="true" /></div>
               <div><span>{{ line.marque }}</span><h3>{{ line.nom }}</h3>
                 <p>{{ line.quantite }} × {{ line.prixUnitaire | currency:'EUR':'symbol':'1.2-2':'fr' }}</p></div>
               <strong>{{ line.sousTotal | currency:'EUR':'symbol':'1.2-2':'fr' }}</strong>
