@@ -5,8 +5,8 @@ test('home loads directly and after refresh without browser errors', async ({ pa
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page).toHaveURL(/\/accueil$/);
-  await expect(page).toHaveTitle('Accueil | Music Store');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bienvenue dans Music Store');
+  await expect(page).toHaveTitle('Accueil | Griffon Musique');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Griffon Musique');
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(3);
@@ -23,7 +23,7 @@ test('unknown addresses offer a working return to home', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible();
   await page.getByRole('link', { name: "Retour à l'accueil" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bienvenue dans Music Store');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Griffon Musique');
 });
 
 test('keyboard users can skip navigation', async ({ page }) => {
