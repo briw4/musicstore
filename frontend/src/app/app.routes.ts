@@ -1,10 +1,11 @@
 import { Routes } from '@angular/router';
-import { ShellComponent } from './layout/shell.component';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
-    path: '', component: ShellComponent, children: [
+    path: '',
+    loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
+    children: [
       { path: '', pathMatch: 'full', redirectTo: 'accueil' },
       {
         path: 'accueil', title: 'Accueil | Music Store',

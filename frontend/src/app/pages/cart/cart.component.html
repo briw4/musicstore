@@ -11,7 +11,7 @@
       <section aria-label="Articles du panier" class="basket-lines">
         @for (line of basket.articles; track line.instrument.id) {
           <article class="basket-line surface">
-            <a class="line-photo" [routerLink]="['/instruments', line.instrument.id]"><app-product-image [instrument]="line.instrument" /></a>
+            <a class="line-photo" [routerLink]="['/instruments', line.instrument.id]"><app-product-image [instrument]="line.instrument" [compact]="true" /></a>
             <div class="line-copy"><span>{{ line.instrument.marque }}</span>
               <h2><a [routerLink]="['/instruments', line.instrument.id]">{{ line.instrument.nom }}</a></h2>
               <p>{{ line.instrument.prix | currency:'EUR':'symbol':'1.2-2':'fr' }} l'unité</p>
