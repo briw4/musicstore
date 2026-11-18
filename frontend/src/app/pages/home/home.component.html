@@ -1,26 +1,21 @@
-<div class="page-heading">
-  <h1>Bienvenue dans Music Store</h1>
-  <p>Découvrez nos instruments et retrouvez vos commandes dans votre espace personnel.</p>
-</div>
-<section class="welcome surface" aria-labelledby="welcome-title">
+<section class="welcome" aria-labelledby="welcome-title">
+  <img class="welcome-photo" src="/images/concert-drummer.jpg" alt="Batteur sur scène, sous les éclairages du concert"
+    width="1623" height="1080" fetchpriority="high">
   <div class="welcome-copy">
-    <span class="welcome-icon"><app-icon name="music" /></span>
-    <h2 id="welcome-title">Votre prochain instrument<br>vous attend.</h2>
-    <p>Guitares, pianos, batteries et accessoires : découvrez le catalogue et trouvez votre son.</p>
-    <span class="welcome-signature">À chaque musicien, son instrument.</span>
-    <a mat-flat-button routerLink="/catalogue" class="catalogue-action">Découvrir les instruments</a>
+    <h1 id="welcome-title"><span>Griffon</span><span>Musique</span></h1>
+    <p class="shop-owner">Le magasin de Pierre Griffon.</p>
+    <p>Guitares, pianos, batteries et accessoires.</p>
+    <a mat-flat-button routerLink="/catalogue" class="catalogue-action">Voir le catalogue</a>
   </div>
-  <img class="welcome-art" src="/images/instruments/yamaha-stage-custom.jpg" alt="Batterie Yamaha Stage Custom" width="430" height="320">
 </section>
 <section class="modules" aria-labelledby="modules-title">
   <div class="section-heading">
-    <h2 id="modules-title">Tout pour votre musique</h2>
-    <span>Choisir, commander, jouer</span>
+    <h2 id="modules-title">Le magasin en ligne</h2>
   </div>
   <div class="module-grid">
     @for (module of modules; track module.name) {
       <article class="module surface">
-        <span class="module-icon" [class]="'module-icon ' + module.tone"><app-icon [name]="module.icon" /></span>
+        <span class="module-icon"><app-icon [name]="module.icon" /></span>
         <h3>{{ module.name }}</h3>
         <p>{{ module.description }}</p>
         @if (module.name === 'Catalogue') { <a mat-button routerLink="/catalogue">Voir les instruments</a> }
