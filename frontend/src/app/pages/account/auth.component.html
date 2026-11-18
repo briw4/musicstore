@@ -1,6 +1,6 @@
 <section class="account-card surface">
   <h1>{{ register ? 'Créez votre compte' : 'Connectez-vous' }}</h1>
-  <p>{{ register ? 'Retrouvez vos instruments préférés et suivez vos commandes.' : 'Votre panier et vos commandes vous attendent.' }}</p>
+  <p>{{ register ? 'Créez un compte pour commander et consulter vos achats.' : 'Accédez à votre panier et à vos commandes.' }}</p>
   @if (expired) { <p class="session-notice" role="status">Votre session a expiré. Connectez-vous pour continuer.</p> }
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <fieldset [disabled]="busy()">
@@ -34,7 +34,7 @@
     </fieldset>
   </form>
   <p class="account-switch">
-    {{ register ? 'Vous avez déjà un compte ?' : 'Nouveau chez Music Store ?' }}
+    {{ register ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?' }}
     <a [routerLink]="register ? '/connexion' : '/inscription'" [queryParams]="{ retour }">{{ register ? 'Se connecter' : 'Créer un compte' }}</a>
   </p>
 </section>
