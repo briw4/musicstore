@@ -1,5 +1,15 @@
 # Spike Free Angular Admin Template
 
+## Saxophone shop logo
+
+Saxophone icon by Delapouite, from [Game-icons.net](https://game-icons.net/1x1/delapouite/saxophone.html),
+licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+SVG obtained through [Iconify](https://api.iconify.design/game-icons/saxophone.svg).
+Adaptation: burgundy fill (`#743b37`), transparent background, no enclosing circle.
+The same local SVG is used for the shop logo and favicon.
+
+## Spike layout
+
 Visual layout and theme adapted from Spike Free by WrapPixel.
 
 - Source: https://github.com/wrappixel/spike-angular-free
