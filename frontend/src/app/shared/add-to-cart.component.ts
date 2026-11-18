@@ -21,8 +21,8 @@ import { apiError } from '../core/api-error';
     @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
   `,
   styles: `.purchase { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; margin: 28px 0 12px; }
-    label { width: 80px; } .added { font-size: 12px; line-height: 1.8; color: #246b45; }
-    .added a { color: #006caf; }`,
+    label { width: 80px; } .added { font-size: 12px; line-height: 1.8; color: var(--store-success); }
+    .added a { color: var(--store-primary); }`,
 })
 export class AddToCartComponent {
   readonly instrument = input.required<Instrument>();
