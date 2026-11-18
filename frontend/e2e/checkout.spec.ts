@@ -18,6 +18,12 @@ test('a visitor creates an account, adjusts their cart and places a real order',
   await page.getByRole('button', { name: 'Ajouter au panier' }).click();
   await page.getByRole('link', { name: 'Voir mon panier', exact: true }).click();
   await expect(page.getByRole('article').getByText('2', { exact: true })).toBeVisible();
+  await page.goto('/instruments/10');
+  await page.getByRole('button', { name: 'Ajouter au panier' }).click();
+  await page.getByRole('link', { name: 'Voir mon panier', exact: true }).click();
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Retirer Accordeur', exact: true }).click();
+  await expect(page.getByRole('article')).toHaveCount(1);
   await page.getByRole('button', { name: `Augmenter ${productName}`, exact: true }).click();
   await expect(page.getByRole('article').getByText('3', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Diminuer ${productName}`, exact: true }).click();
