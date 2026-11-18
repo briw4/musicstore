@@ -29,7 +29,7 @@ export class InstrumentComponent {
       const id = Number(params.get('id'));
       if (!Number.isSafeInteger(id) || id <= 0) return of<InstrumentState>({ loading: false, error: 'Cet instrument est introuvable.' });
       return this.api.find(id).pipe(
-        tap((instrument) => this.title.setTitle(`${instrument.marque} ${instrument.nom} | Music Store`)),
+        tap((instrument) => this.title.setTitle(`${instrument.marque} ${instrument.nom} | Griffon Musique`)),
         map((instrument): InstrumentState => ({ loading: false, instrument })),
         startWith<InstrumentState>({ loading: true }),
         catchError((error: unknown) => of<InstrumentState>({ loading: false,

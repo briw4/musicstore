@@ -4,9 +4,9 @@
 <mat-sidenav-container class="workspace">
   <mat-sidenav id="navigation" class="sidebar" [mode]="isMobile() ? 'over' : 'side'"
     [opened]="!isMobile() || mobileOpen()" (closedStart)="mobileOpen.set(false)">
-    <a class="brand" routerLink="/accueil" (click)="mobileOpen.set(false)" aria-label="Music Store, accueil">
-      <span class="brand-mark"><app-icon name="music" /></span>
-      <span>Music Store<span class="brand-caption">Au rythme de vos envies</span></span>
+    <a class="brand" routerLink="/accueil" (click)="mobileOpen.set(false)" aria-label="Griffon Musique, accueil">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Griffon Musique<span class="brand-caption">Instruments &amp; accessoires</span></span>
     </a>
     <nav aria-label="Navigation principale">
       <p class="nav-heading">Votre espace</p>
@@ -35,8 +35,7 @@
       </mat-nav-list>
     </nav>
     <div class="sidebar-note">
-      <app-icon name="music" />
-      <p>Les bons instruments.<br>Les bonnes rencontres.</p>
+      <p>Le magasin de<br><strong>Pierre Griffon</strong></p>
     </div>
   </mat-sidenav>
   <mat-sidenav-content class="workspace-content">
@@ -47,7 +46,7 @@
             aria-controls="navigation" [attr.aria-expanded]="mobileOpen()"
             (click)="mobileOpen.set(!mobileOpen())"><app-icon name="menu" /></button>
         }
-        <span>Music Store</span><span class="toolbar-divider" aria-hidden="true">/</span>
+        <span>Griffon Musique</span><span class="toolbar-divider" aria-hidden="true">/</span>
         <span class="toolbar-subtitle">Votre espace</span>
       </div>
       <a mat-button [routerLink]="auth.session() ? '/compte' : '/connexion'">
@@ -56,7 +55,7 @@
     </header>
     <main #mainContent id="main-content" tabindex="-1"><router-outlet /></main>
     <footer>
-      <span>Music Store</span>
+      <span>Griffon Musique</span>
       <a routerLink="/catalogue">Découvrir nos instruments</a>
     </footer>
   </mat-sidenav-content>
