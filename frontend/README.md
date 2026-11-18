@@ -2,7 +2,8 @@
 
 Application Angular 21 standalone avec Angular Material. La structure adapte Spike Free
 de WrapPixel. La boutique Griffon Musique porte le nom de Pierre Griffon et utilise
-une identite vintage : papier ivoire, bordeaux et titres Georgia, avec Plus Jakarta Sans pour les controles.
+une identite vintage : papier ivoire et bordeaux. Plus Jakarta Sans, la police d'origine de Spike,
+est conservee partout, y compris les titres, le nom de la boutique et les prix.
 Les controles et les cadres utilisent des angles sobres; le theme couvre aussi le compte et la commande.
 Les fichiers utiles sont reimplementes pour Music Store; les pages de demonstration,
 publicites et donnees fictives du template ne sont pas importees.
