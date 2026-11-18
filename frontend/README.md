@@ -1,10 +1,13 @@
-# Music Store frontend
+# Griffon Musique frontend
 
-Application Angular 21 standalone avec Angular Material. Le layout adapte Spike Free
-de WrapPixel : navigation laterale, palette bleue et police Plus Jakarta Sans.
+Application Angular 21 standalone avec Angular Material. La structure adapte Spike Free
+de WrapPixel. La boutique Griffon Musique porte le nom de Pierre Griffon et utilise
+une identite vintage : papier ivoire, bordeaux et titres Georgia, avec Plus Jakarta Sans pour les controles.
 Les fichiers utiles sont reimplementes pour Music Store; les pages de demonstration,
 publicites et donnees fictives du template ne sont pas importees.
 Voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) pour la provenance et la licence.
+L'accueil utilise une photo de concert en fond; sa provenance est dans
+[images/CONCERT_SOURCE.md](public/images/CONCERT_SOURCE.md). Les textes restent descriptifs et directs.
 
 ## Demarrage
 

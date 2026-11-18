@@ -1,4 +1,4 @@
-# Music Store
+# Griffon Musique
 
 Application Spring Boot pour le magasin de musique de M. Pierre Griffon.
 
