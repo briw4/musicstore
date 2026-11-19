@@ -31,14 +31,15 @@ public class DemoDataInitializer implements ApplicationRunner {
         if (initialisations.existsById("catalogue-v1")) return;
         var catalogue = new ArrayList<Instrument>();
         for (String product : new String[]{
-                "Stratocaster|Fender|GUITARE|1299.00", "Telecaster|Fender|GUITARE|1199.00",
-                "FG800|Yamaha|GUITARE|249.00", "P45|Yamaha|PIANO|499.00",
-                "FP10|Roland|PIANO|599.00", "TD07|Roland|BATTERIE|799.00",
-                "Stage Custom|Yamaha|BATTERIE|999.00", "Mediator|Dunlop|ACCESSOIRE|1.50",
-                "Cordes|Ernie Ball|ACCESSOIRE|8.90", "Accordeur|Korg|ACCESSOIRE|19.90"}) {
+                "Stratocaster|Fender|GUITARE|1299.00|5", "Telecaster|Fender|GUITARE|1199.00|8",
+                "FG800|Yamaha|GUITARE|249.00|15", "P45|Yamaha|PIANO|499.00|3",
+                "FP10|Roland|PIANO|599.00|0", "TD07|Roland|BATTERIE|799.00|7",
+                "Stage Custom|Yamaha|BATTERIE|999.00|2", "Mediator|Dunlop|ACCESSOIRE|1.50|120",
+                "Cordes|Ernie Ball|ACCESSOIRE|8.90|60", "Accordeur|Korg|ACCESSOIRE|19.90|25"}) {
             String[] parts = product.split("\\|");
             catalogue.add(instruments.create(new Instrument(null, parts[0], parts[1],
-                    TypeInstrument.valueOf(parts[2]), new BigDecimal(parts[3]), 20, "Catalogue initial")));
+                    TypeInstrument.valueOf(parts[2]), new BigDecimal(parts[3]), Integer.parseInt(parts[4]),
+                    "Catalogue initial")));
         }
         for (int i = 1; i <= 5; i++) {
             String email = "demo" + i + "@musicstore.example";
