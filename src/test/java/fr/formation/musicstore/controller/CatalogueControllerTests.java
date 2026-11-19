@@ -62,6 +62,19 @@ class CatalogueControllerTests {
         mvc.perform(get("/api/instruments/catalogue").param(parameter, value)).andExpect(status().isBadRequest());
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "taille|0|La taille de page doit etre comprise entre 1 et 100",
+            "page|-1|Le numero de page doit etre positif ou nul",
+            "tri|version|Le tri doit etre id, nom, marque, prix ou quantiteStock",
+            "minimum|-1|Le prix minimum doit etre positif ou nul",
+            "seuil|-1|Le seuil doit etre positif ou nul"})
+    void invalidFiltersReturnFrenchMessages(String parameter, String value, String message) throws Exception {
+        mvc.perform(get("/api/instruments/catalogue").param(parameter, value))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors." + parameter).value(message));
+    }
+
     @Test
     void blankBrandsAreNotTreatedAsAnUnfilteredCatalogue() throws Exception {
         mvc.perform(get("/api/instruments/catalogue").param("marque", " ")).andExpect(status().isBadRequest());

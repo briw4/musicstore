@@ -95,6 +95,18 @@ class SecurityIntegrationTests {
     }
 
     @Test
+    void loginValidationErrorsAreReportedInFrench() throws Exception {
+        mvc.perform(post("/api/auth/connexion").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email").value("L'email est obligatoire"))
+                .andExpect(jsonPath("$.errors.password").value("Le mot de passe est obligatoire"));
+        mvc.perform(post("/api/auth/connexion").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"invalide\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email").value("L'email doit etre valide"));
+    }
+
+    @Test
     void cartAndOrderOwnershipCannotBeBypassedWithAnotherId() throws Exception {
         String created = mvc.perform(post("/api/paniers").header("Authorization", bearer(first))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"clientId\":" + first.clientId() + "}"))
@@ -180,6 +192,19 @@ class SecurityIntegrationTests {
                 .andReturn().getResponse().getContentAsString();
         mvc.perform(get("/api/statistiques/catalogue").header("Authorization", "Bearer "
                 + JsonPath.read(result, "$.accessToken"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void registrationValidationErrorsAreReportedInFrench() throws Exception {
+        mvc.perform(post("/api/auth/inscription").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.client").value("Les informations du client sont obligatoires"))
+                .andExpect(jsonPath("$.errors.password").value("Le mot de passe est obligatoire"));
+        mvc.perform(post("/api/auth/inscription").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"client\":{\"nom\":\"Nom\",\"prenom\":\"Prenom\",\"email\":\"short@example.com\"},"
+                                + "\"password\":\"short\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.password").value("Le mot de passe doit contenir entre 12 et 128 caracteres"));
     }
 
     @Test
