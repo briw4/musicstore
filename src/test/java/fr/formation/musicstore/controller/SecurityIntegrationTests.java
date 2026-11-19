@@ -95,6 +95,18 @@ class SecurityIntegrationTests {
     }
 
     @Test
+    void loginValidationErrorsAreReportedInFrench() throws Exception {
+        mvc.perform(post("/api/auth/connexion").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email").value("L'email est obligatoire"))
+                .andExpect(jsonPath("$.errors.password").value("Le mot de passe est obligatoire"));
+        mvc.perform(post("/api/auth/connexion").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"invalide\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email").value("L'email doit etre valide"));
+    }
+
+    @Test
     void cartAndOrderOwnershipCannotBeBypassedWithAnotherId() throws Exception {
         String created = mvc.perform(post("/api/paniers").header("Authorization", bearer(first))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"clientId\":" + first.clientId() + "}"))
