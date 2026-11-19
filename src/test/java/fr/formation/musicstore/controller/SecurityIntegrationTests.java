@@ -183,6 +183,19 @@ class SecurityIntegrationTests {
     }
 
     @Test
+    void registrationValidationErrorsAreReportedInFrench() throws Exception {
+        mvc.perform(post("/api/auth/inscription").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.client").value("Les informations du client sont obligatoires"))
+                .andExpect(jsonPath("$.errors.password").value("Le mot de passe est obligatoire"));
+        mvc.perform(post("/api/auth/inscription").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"client\":{\"nom\":\"Nom\",\"prenom\":\"Prenom\",\"email\":\"short@example.com\"},"
+                                + "\"password\":\"short\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.password").value("Le mot de passe doit contenir entre 12 et 128 caracteres"));
+    }
+
+    @Test
     void profileWritesCannotChangeAnotherClientOrEscalateTheAccountRole() throws Exception {
         String body = "{\"nom\":\"Updated\",\"prenom\":\"User\",\"email\":\"new@example.com\",\"role\":\"ADMIN\"}";
         mvc.perform(put("/api/clients/" + second.clientId()).header("Authorization", bearer(first))
