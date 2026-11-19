@@ -67,4 +67,17 @@ class CommandeControllerTests {
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/api/commandes/9223372036854775807")).andExpect(status().isNotFound());
     }
+
+    @Test
+    void orderValidationErrorsAreReportedInFrench() throws Exception {
+        mvc.perform(post("/api/commandes").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.panierId").value("Le panier est obligatoire"));
+        mvc.perform(post("/api/commandes").contentType(MediaType.APPLICATION_JSON).content("{\"panierId\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.panierId").value("L'identifiant du panier doit etre positif"));
+        mvc.perform(patch("/api/commandes/1/statut").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.statut").value("Le statut est obligatoire"));
+    }
 }
