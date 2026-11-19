@@ -20,7 +20,9 @@ class DemoDataTests {
             assertThat(catalogue).hasSize(10);
             assertThat(app.getBean(ClientRepository.class).findAll()).hasSize(5);
             assertThat(app.getBean(CommandeRepository.class).count()).isEqualTo(2);
-            assertThat(catalogue.stream().mapToInt(item -> item.getQuantiteStock()).sum()).isEqualTo(197);
+            assertThat(catalogue.stream().mapToInt(item -> item.getQuantiteStock()).sum()).isEqualTo(242);
+            assertThat(catalogue).filteredOn(item -> item.getQuantiteStock() < 5).hasSizeGreaterThanOrEqualTo(3);
+            assertThat(catalogue).filteredOn(item -> item.getQuantiteStock() == 0).isNotEmpty();
         }
         try (var app = start()) {
             assertThat(app.getBean(InstrumentRepository.class).findAll()).isEqualTo(catalogue);

@@ -304,8 +304,11 @@ Une transition interdite retourne `409 Conflict`; un identifiant inexistant reto
 ## Jeu initial
 
 Au premier demarrage, un jeu de 10 instruments, 5 clients et 2 commandes est charge automatiquement.
+Les stocks sont varies : apres les 2 commandes, 4 produits ont moins de 5 exemplaires et le piano FP10 est en rupture.
+Par exemple, `GET /api/instruments/recherche/stock?seuil=5` retourne Stratocaster, P45, FP10 et Stage Custom.
 Le chargement est transactionnel et un marqueur en base empeche les doublons et un second retrait de stock.
 Les demarrages suivants conservent les modifications effectuees sur ces donnees.
+Pour recharger le jeu initial, arreter l'application puis supprimer le dossier `data/` ou utiliser une autre base avec `SPRING_DATASOURCE_URL`.
 Pour desactiver le chargement, definir `MUSICSTORE_DEMO_ENABLED=false` ou lancer avec `--musicstore.demo.enabled=false`.
 Les profils de test et de verification des redemarrages ne chargent pas ce jeu.
 
