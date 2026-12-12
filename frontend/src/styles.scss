@@ -75,4 +75,5 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important;
     transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .mat-drawer { transition: none !important; }
 }
