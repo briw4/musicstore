@@ -18,7 +18,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: [{
-    command: 'java -jar ../target/musicstore-0.0.1-SNAPSHOT.jar --server.port=18080 --server.address=127.0.0.1 --spring.datasource.url=jdbc:h2:mem:frontend-e2e',
+    command: 'java -jar ../backend/target/musicstore-0.0.1-SNAPSHOT.jar --server.port=18080 --server.address=127.0.0.1 --spring.datasource.url=jdbc:h2:mem:frontend-e2e',
     url: 'http://127.0.0.1:18080/api/instruments',
     env: { MUSICSTORE_ADMIN_EMAIL: '', MUSICSTORE_ADMIN_PASSWORD: '' },
     reuseExistingServer: false,
