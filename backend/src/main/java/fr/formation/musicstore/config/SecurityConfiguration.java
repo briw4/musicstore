@@ -1,6 +1,7 @@
 package fr.formation.musicstore.config;
 
 import java.io.IOException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
@@ -40,6 +41,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/clients", "/api/clients/recherche", "/api/commandes").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/instruments/**", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(SecurityConfiguration::isSitePage).permitAll()
                         .requestMatchers("/error").permitAll().anyRequest().authenticated())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, exception) -> problem(response, 401, "Authentification requise"))
@@ -47,6 +49,11 @@ public class SecurityConfiguration {
                 .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(converter))
                         .authenticationEntryPoint((request, response, exception) -> problem(response, 401, "Jeton invalide")))
                 .build();
+    }
+
+    private static boolean isSitePage(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        return HttpMethod.GET.matches(request.getMethod()) && !path.equals("/api") && !path.startsWith("/api/");
     }
 
     private static void problem(HttpServletResponse response, int status, String title) throws IOException {
