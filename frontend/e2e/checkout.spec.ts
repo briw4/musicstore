@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test('a visitor creates an account, adjusts their cart and places a real order', async ({ page, request }, testInfo) => {
-  const productId = testInfo.project.name === 'desktop' ? 3 : 5;
-  const productName = productId === 3 ? 'FG800' : 'FP10';
+  const productId = testInfo.project.name === 'desktop' ? 3 : 6;
+  const productName = productId === 3 ? 'FG800' : 'TD07';
   const email = `checkout-${testInfo.project.name}-${Date.now()}@example.com`;
   await page.goto(`/instruments/${productId}`);
   await page.getByRole('button', { name: 'Se connecter pour acheter' }).click();
