@@ -1,0 +1,62 @@
+<a class="skip-link" href="#main-content" (click)="$event.preventDefault(); mainContent.focus()">
+  Aller au contenu
+</a>
+<mat-sidenav-container class="workspace">
+  <mat-sidenav id="navigation" class="sidebar" [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile() || mobileOpen()" (closedStart)="mobileOpen.set(false)">
+    <a class="brand" routerLink="/accueil" (click)="mobileOpen.set(false)" aria-label="Griffon Musique, accueil">
+      <img class="brand-mark" src="/favicon.svg?v=saxophone-web" width="43" height="43" alt="" aria-hidden="true">
+      <span>Griffon Musique<span class="brand-caption">Instruments &amp; accessoires</span></span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <p class="nav-heading">Votre espace</p>
+      <mat-nav-list>
+        <a mat-list-item routerLink="/accueil" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="home" />
+          <span matListItemTitle>Accueil</span>
+        </a>
+        <a mat-list-item routerLink="/catalogue" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="catalogue" /><span matListItemTitle>Instruments</span>
+        </a>
+        <a mat-list-item routerLink="/compte" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="clients" /><span matListItemTitle>Mon compte</span>
+        </a>
+        <a mat-list-item routerLink="/panier" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="cart" /><span matListItemTitle>Mon panier @if (cart.count()) { ({{ cart.count() }}) }</span>
+        </a>
+        <a mat-list-item routerLink="/commandes" routerLinkActive="active-link"
+          ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+          <app-icon matListItemIcon name="orders" /><span matListItemTitle>Mes commandes</span>
+        </a>
+      </mat-nav-list>
+    </nav>
+    <div class="sidebar-note">
+      <p>Le magasin de<br><strong>Pierre Griffon</strong></p>
+    </div>
+  </mat-sidenav>
+  <mat-sidenav-content class="workspace-content">
+    <header class="toolbar">
+      <div class="toolbar-title">
+        @if (isMobile()) {
+          <button mat-icon-button type="button" aria-label="Ouvrir le menu"
+            aria-controls="navigation" [attr.aria-expanded]="mobileOpen()"
+            (click)="mobileOpen.set(!mobileOpen())"><app-icon name="menu" /></button>
+        }
+        <span>Griffon Musique</span><span class="toolbar-divider" aria-hidden="true">/</span>
+        <span class="toolbar-subtitle">Votre espace</span>
+      </div>
+      <a mat-button [routerLink]="auth.session() ? '/compte' : '/connexion'">
+        {{ auth.session() ? 'Mon compte' : 'Se connecter' }}
+      </a>
+    </header>
+    <main #mainContent id="main-content" tabindex="-1"><router-outlet /></main>
+    <footer>
+      <span>Griffon Musique</span>
+      <a routerLink="/catalogue">Découvrir nos instruments</a>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

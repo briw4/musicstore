@@ -1,0 +1,57 @@
+<section class="catalogue-heading">
+  <div><h1>Les instruments</h1><p>Guitares, pianos, batteries et accessoires. Consultez les prix et les stocks du magasin.</p></div>
+  <img src="/images/instruments/fender-stratocaster.png" alt="Fender Stratocaster sunburst" width="526" height="186">
+</section>
+<form class="filters surface" [formGroup]="filters" (ngSubmit)="apply()" aria-label="Rechercher des instruments">
+  <label class="search-field">Rechercher<input formControlName="recherche" type="search" maxlength="255" placeholder="Un modèle, une marque…"></label>
+  <label><span id="family-label">Famille</span><select aria-labelledby="family-label" formControlName="type" (change)="apply()">
+    <option value="">Tous les instruments</option>
+    @for (type of types; track type.value) { <option [value]="type.value">{{ type.label }}</option> }
+  </select></label>
+  <label>Budget maximum (€)<input formControlName="maximum" type="text" inputmode="decimal" placeholder="Sans limite"></label>
+  <button mat-flat-button type="submit">Rechercher</button>
+  <label class="check-field"><input formControlName="disponible" type="checkbox" (change)="apply()"> En stock uniquement</label>
+  <button mat-button type="button" (click)="reset()">Effacer les filtres</button>
+  @if (filters.controls.maximum.invalid && filters.controls.maximum.touched) {
+    <p class="form-error" role="alert">Indiquez un budget positif avec au plus deux décimales, par exemple 500.00.</p>
+  }
+</form>
+@if (state(); as state) {
+  <section class="catalogue-results" aria-label="Résultats du catalogue" [attr.aria-busy]="state.loading">
+    @if (state.loading) { <p class="notice" role="status">Chargement des instruments…</p> }
+    @else if (state.error) {
+      <div class="notice surface" role="alert"><h2>Le catalogue n'est pas disponible</h2><p>{{ state.error }}</p>
+        <button mat-flat-button (click)="retry()">Réessayer</button></div>
+    } @else if (state.page; as page) {
+      <div class="results-toolbar">
+        <p role="status">{{ page.totalElements }} instrument{{ page.totalElements > 1 ? 's' : '' }}</p>
+        <label>Trier par<select [formControl]="filters.controls.ordre" (change)="apply()">
+          <option value="nom">Nom</option><option value="prix-asc">Prix croissant</option><option value="prix-desc">Prix décroissant</option>
+        </select></label>
+      </div>
+      @if (page.contenu.length) {
+        <div class="product-grid">
+          @for (instrument of page.contenu; track instrument.id; let index = $index) {
+            <article class="product surface">
+              <a class="product-photo" [routerLink]="['/instruments', instrument.id]" [attr.aria-label]="'Voir ' + instrument.marque + ' ' + instrument.nom">
+                <app-product-image [instrument]="instrument" [eager]="index < 3" />
+              </a>
+              <div class="product-copy">
+                <span class="product-brand">{{ instrument.marque }} <span>{{ typeLabel(instrument.type) }}</span></span>
+                <h2><a [routerLink]="['/instruments', instrument.id]">{{ instrument.nom }}</a></h2>
+                <p class="stock" [class.sold-out]="!instrument.quantiteStock">{{ instrument.quantiteStock ? 'En stock' : 'Indisponible' }}</p>
+                <div class="product-bottom"><strong>{{ instrument.prix | currency:'EUR':'symbol':'1.2-2':'fr' }}</strong>
+                  <a mat-stroked-button [routerLink]="['/instruments', instrument.id]">Voir le produit</a></div>
+              </div>
+            </article>
+          }
+        </div>
+        <mat-paginator [length]="page.totalElements" [pageSize]="6" [pageIndex]="page.page"
+          [hidePageSize]="true" (page)="apply($event.pageIndex)" aria-label="Pagination des instruments" />
+      } @else {
+        <div class="notice surface"><h2>Aucun instrument trouvé</h2><p>Essayez une autre recherche ou élargissez vos critères.</p>
+          <button mat-flat-button (click)="reset()">Voir tous les instruments</button></div>
+      }
+    }
+  </section>
+}
