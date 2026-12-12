@@ -1,5 +1,7 @@
 # Music Store
 
+[![CI](https://github.com/briw4/musicstore/actions/workflows/ci.yml/badge.svg)](https://github.com/briw4/musicstore/actions/workflows/ci.yml)
+
 Application Spring Boot pour le magasin de musique de M. Pierre Griffon.
 
 ## Prerequis
