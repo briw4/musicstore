@@ -2,11 +2,11 @@
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 
-COPY mvnw pom.xml ./
-COPY .mvn .mvn
+COPY backend/mvnw backend/pom.xml ./
+COPY backend/.mvn .mvn
 RUN ./mvnw -B dependency:go-offline
 
-COPY src src
+COPY backend/src src
 RUN ./mvnw -B -DskipTests package
 
 # Runtime stage: only the Java runtime and the JAR
