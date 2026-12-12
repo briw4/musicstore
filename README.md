@@ -41,6 +41,33 @@ Le workflow GitHub Actions `.github/workflows/ci.yml` se lance a chaque pull req
 Il installe Java 21 (Temurin), garde les dependances Maven en cache, puis execute `./mvnw -B verify`.
 Les tests utilisent le profil `test` et une base H2 en memoire, aucun service externe n'est necessaire.
 Le badge en haut de ce fichier indique le resultat du dernier lancement sur `main`.
+Apres un push sur `main` et seulement si les tests passent, le job `publish` construit l'image Docker et la publie sur GitHub Container Registry.
+
+## Image Docker
+
+L'image est publiee sous `ghcr.io/briw4/musicstore` avec les tags `latest` et `sha-<commit>`.
+Le `Dockerfile` construit le JAR avec Maven puis le copie dans une image Java 21 JRE, executee par un utilisateur non root.
+
+Si le depot est prive, se connecter d'abord avec un token GitHub qui a le droit `read:packages` :
+
+```sh
+docker login ghcr.io -u <utilisateur-github>
+```
+
+Lancer l'API sur le port 8080 en gardant la base H2 dans un volume :
+
+```sh
+docker run -d --name musicstore -p 8080:8080 \
+  -e MUSICSTORE_ADMIN_EMAIL=admin@musicstore.example \
+  -e MUSICSTORE_ADMIN_PASSWORD='<mot de passe de 12 caracteres ou plus>' \
+  -e MUSICSTORE_JWT_SECRET="$(openssl rand -base64 48)" \
+  -v musicstore-data:/app/data \
+  ghcr.io/briw4/musicstore:latest
+```
+
+Les donnees restent dans le volume `musicstore-data` apres l'arret ou la mise a jour du conteneur.
+Pour garder les jetons valides entre deux lancements, reutiliser la meme valeur de `MUSICSTORE_JWT_SECRET`.
+Pour construire l'image en local : `docker build -t musicstore .`
 
 ## Lancement
 
