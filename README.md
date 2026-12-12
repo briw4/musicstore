@@ -35,6 +35,13 @@ Sous Linux ou macOS :
 
 La verification compile le projet, execute les tests et construit le JAR.
 
+## Integration continue
+
+Le workflow GitHub Actions `.github/workflows/ci.yml` se lance a chaque pull request vers `main` et a chaque push sur `main`.
+Il installe Java 21 (Temurin), garde les dependances Maven en cache, puis execute `./mvnw -B verify`.
+Les tests utilisent le profil `test` et une base H2 en memoire, aucun service externe n'est necessaire.
+Le badge en haut de ce fichier indique le resultat du dernier lancement sur `main`.
+
 ## Lancement
 
 ```powershell
