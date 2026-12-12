@@ -4,6 +4,14 @@
 
 Application Spring Boot pour le magasin de musique de M. Pierre Griffon.
 
+## Structure du depot
+
+- `backend/` : API Spring Boot (code Java, tests, Maven Wrapper).
+- `frontend/` : site Angular.
+- `Dockerfile` et `.github/workflows/` a la racine : image Docker et CI/CD.
+
+Les commandes Maven de ce document s'executent depuis le dossier `backend/`.
+
 ## Prerequis
 
 - JDK 21 ou version compatible plus recente.
@@ -24,12 +32,14 @@ La persistance utilise H2 embarque sur fichier. Spring Security protege les ress
 Sous Windows PowerShell :
 
 ```powershell
+cd backend
 .\mvnw.cmd verify
 ```
 
 Sous Linux ou macOS :
 
 ```sh
+cd backend
 ./mvnw verify
 ```
 
@@ -38,7 +48,7 @@ La verification compile le projet, execute les tests et construit le JAR.
 ## Integration continue
 
 Le workflow GitHub Actions `.github/workflows/ci.yml` se lance a chaque pull request vers `main` et a chaque push sur `main`.
-Il installe Java 21 (Temurin), garde les dependances Maven en cache, puis execute `./mvnw -B verify`.
+Il installe Java 21 (Temurin), garde les dependances Maven en cache, puis execute `./mvnw -B verify` dans `backend/`.
 Les tests utilisent le profil `test` et une base H2 en memoire, aucun service externe n'est necessaire.
 Le badge en haut de ce fichier indique le resultat du dernier lancement sur `main`.
 Apres un push sur `main` et seulement si les tests passent, le job `publish` construit l'image Docker et la publie sur GitHub Container Registry.
@@ -67,18 +77,19 @@ docker run -d --name musicstore -p 8080:8080 \
 
 Les donnees restent dans le volume `musicstore-data` apres l'arret ou la mise a jour du conteneur.
 Pour garder les jetons valides entre deux lancements, reutiliser la meme valeur de `MUSICSTORE_JWT_SECRET`.
-Pour construire l'image en local : `docker build -t musicstore .`
+Pour construire l'image en local, depuis la racine du depot : `docker build -t musicstore .`
 
 ## Lancement
 
 ```powershell
+cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
 Sous Linux ou macOS, remplacer `.\mvnw.cmd` par `./mvnw`.
 L'application utilise le port 8080 par defaut. Arreter avec `Ctrl+C`.
 
-Apres `verify`, le JAR peut aussi etre lance directement :
+Apres `verify`, le JAR peut aussi etre lance directement depuis `backend/` :
 
 ```sh
 java -jar target/musicstore-0.0.1-SNAPSHOT.jar
@@ -105,14 +116,14 @@ Le [guide frontend](frontend/README.md) decrit le build, les tests navigateur et
 
 ## Base de donnees
 
-Executer les commandes depuis la racine du projet pour conserver le meme chemin de base.
-Le catalogue et les clients utilisent `jdbc:h2:file:./data/musicstore`, avec les fichiers dans `data/`.
-H2 cree notamment `data/musicstore.mv.db`. Le dossier est ignore par Git.
+Executer les commandes depuis le dossier `backend/` pour conserver le meme chemin de base.
+Le catalogue et les clients utilisent `jdbc:h2:file:./data/musicstore`, avec les fichiers dans `backend/data/`.
+H2 cree notamment `backend/data/musicstore.mv.db`. Le dossier est ignore par Git.
 Les instruments et les clients restent disponibles apres l'arret et le redemarrage de l'application.
 
 Le schema est gere par `spring.jpa.hibernate.ddl-auto=update` pour conserver les donnees entre les lancements.
 Les connexions appliquent `SET WRITE_DELAY 0` pour ecrire les validations H2 sans delai, y compris avec une URL personnalisee.
-La configuration des connexions se trouve dans `src/main/resources/application.properties`.
+La configuration des connexions se trouve dans `backend/src/main/resources/application.properties`.
 Pour utiliser un autre fichier, definir `SPRING_DATASOURCE_URL`, par exemple sous PowerShell :
 
 ```powershell
@@ -361,7 +372,7 @@ Les stocks sont varies : apres les 2 commandes, 4 produits ont moins de 5 exempl
 Par exemple, `GET /api/instruments/recherche/stock?seuil=5` retourne Stratocaster, P45, FP10 et Stage Custom.
 Le chargement est transactionnel et un marqueur en base empeche les doublons et un second retrait de stock.
 Les demarrages suivants conservent les modifications effectuees sur ces donnees.
-Pour recharger le jeu initial, arreter l'application puis supprimer le dossier `data/` ou utiliser une autre base avec `SPRING_DATASOURCE_URL`.
+Pour recharger le jeu initial, arreter l'application puis supprimer le dossier `backend/data/` ou utiliser une autre base avec `SPRING_DATASOURCE_URL`.
 Pour desactiver le chargement, definir `MUSICSTORE_DEMO_ENABLED=false` ou lancer avec `--musicstore.demo.enabled=false`.
 Les profils de test et de verification des redemarrages ne chargent pas ce jeu.
 
@@ -413,7 +424,7 @@ Une authentification absente ou invalide retourne `401`; un acces interdit retou
 
 ## Architecture
 
-Les packages se trouvent sous `src/main/java/fr/formation/musicstore` :
+Les packages se trouvent sous `backend/src/main/java/fr/formation/musicstore` :
 
 | Package | Responsabilite |
 | --- | --- |
