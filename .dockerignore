@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+target
+data
+frontend
+HELP.md
+*.md
+Dockerfile
+.dockerignore
