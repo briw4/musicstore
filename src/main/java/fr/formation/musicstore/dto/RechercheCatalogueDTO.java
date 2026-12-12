@@ -19,5 +19,10 @@ public record RechercheCatalogueDTO(
         @Max(value = 100, message = "La taille de page doit etre comprise entre 1 et 100") Integer taille,
         @Pattern(regexp = "id|nom|marque|prix|quantiteStock",
                 message = "Le tri doit etre id, nom, marque, prix ou quantiteStock") String tri,
-        Sort.Direction direction) {
+        Sort.Direction direction,
+        @Size(max = 255, message = "La recherche ne doit pas depasser 255 caracteres") String recherche,
+        @DecimalMin(value = "0.00", message = "Le prix maximum doit etre positif ou nul")
+        @Digits(integer = 10, fraction = 2, message = "Le prix maximum doit avoir au plus 10 chiffres entiers et 2 decimales")
+        BigDecimal maximum,
+        Boolean disponible) {
 }

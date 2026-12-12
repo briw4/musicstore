@@ -1,0 +1,78 @@
+@use '@angular/material' as mat;
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+
+html {
+  @include mat.theme((
+    color: (primary: mat.$red-palette, tertiary: mat.$yellow-palette),
+    typography: 'Plus Jakarta Sans',
+    density: 0,
+  ));
+  color-scheme: light;
+  --store-primary: #743b37;
+  --store-background: #eee6d8;
+  --store-surface: #fffaf0;
+  --store-panel: #e5dccd;
+  --store-border: #d5c8b5;
+  --store-ink: #292820;
+  --store-muted: #6d6456;
+  --store-accent: #b99a5e;
+  --store-heading-font: 'Plus Jakarta Sans', sans-serif;
+  --store-success: #3c6044;
+  --store-success-background: #edf0e3;
+  --mat-sys-primary: var(--store-primary);
+  --mat-sys-on-primary: var(--store-surface);
+  --mat-sys-primary-container: #ead9d2;
+  --mat-sys-on-primary-container: #4c2522;
+  --mat-sys-secondary: #665c4c;
+  --mat-sys-surface: var(--store-surface);
+  --mat-sys-background: var(--store-background);
+  --mat-sys-on-surface: var(--store-ink);
+  --mat-sys-on-surface-variant: var(--store-muted);
+  --mat-sys-outline-variant: var(--store-border);
+  --mat-sys-outline: #9d8e78;
+  --mat-sys-surface-container: var(--store-surface);
+  --mat-sys-surface-container-low: var(--store-surface);
+  --mat-sys-surface-container-high: var(--store-panel);
+  --mat-sys-corner-small: 3px;
+  --mat-sys-corner-medium: 4px;
+  --mat-button-filled-container-shape: 3px;
+  --mat-button-outlined-container-shape: 3px;
+  --mat-button-text-container-shape: 3px;
+  --mat-button-protected-container-shape: 3px;
+  --mat-button-tonal-container-shape: 3px;
+  --mat-list-list-item-container-shape: 3px;
+  --mat-list-active-indicator-shape: 3px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--store-ink); background: var(--store-background);
+  font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; }
+h1, h2, h3 { font-family: var(--store-heading-font); font-weight: 500; }
+a { color: var(--store-primary); }
+label { display: grid; gap: 8px; font-size: 12px; font-weight: 600; }
+input, select { width: 100%; min-width: 0; min-height: 42px; padding: 10px 12px;
+  border: 1px solid var(--store-border); border-radius: 3px; background: var(--store-surface); color: var(--store-ink); font: inherit; }
+.form-error { color: #a32720; font-size: 12px; line-height: 1.8; }
+.notice { padding: 32px; margin: 24px 0; line-height: 1.8; }
+.notice h2 { font-size: 20px; }
+.notice p { color: var(--store-muted); }
+.stock { display: inline-flex; align-items: center; gap: 7px; color: var(--store-success); font-size: 11px; margin: 0; }
+.stock::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.stock.sold-out { color: #945332; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--store-primary); outline-offset: 4px; }
+.surface { background: var(--store-surface); border: 1px solid var(--store-border); border-radius: 4px; }
+.empty-page { padding: 40px; }
+.empty-page p { color: var(--store-muted); line-height: 1.8; margin-bottom: 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 10; padding: 12px 20px;
+  background: var(--store-surface); color: var(--store-primary); border-radius: 3px; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.skip-link:focus { clip-path: none; opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

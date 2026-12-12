@@ -31,6 +31,14 @@ public class CatalogueService {
             if (filtre.type() != null) predicates.add(builder.equal(root.get("type"), filtre.type()));
             if (filtre.minimum() != null) predicates.add(builder.greaterThan(root.get("prix"), filtre.minimum()));
             if (filtre.seuil() != null) predicates.add(builder.lessThan(root.get("quantiteStock"), filtre.seuil()));
+            if (filtre.maximum() != null) predicates.add(builder.lessThanOrEqualTo(root.get("prix"), filtre.maximum()));
+            if (Boolean.TRUE.equals(filtre.disponible())) predicates.add(builder.greaterThan(root.get("quantiteStock"), 0));
+            if (filtre.recherche() != null && !filtre.recherche().isBlank()) {
+                String terme = filtre.recherche().strip().toLowerCase(Locale.ROOT)
+                        .replace("!", "!!").replace("%", "!%").replace("_", "!_");
+                predicates.add(builder.or(builder.like(builder.lower(root.get("nom")), "%" + terme + "%", '!'),
+                        builder.like(builder.lower(root.get("marque")), "%" + terme + "%", '!')));
+            }
             return builder.and(predicates.toArray(Predicate[]::new));
         };
         String champ = filtre.tri() == null ? "id" : filtre.tri();

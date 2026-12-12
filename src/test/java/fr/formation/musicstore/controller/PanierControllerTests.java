@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,6 +36,36 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PanierControllerTests {
 
     private static final String API = "/api/paniers";
+
+    @Test
+    void quantityReplacementUpdatesTotalsAndStockConflictPreservesTheLine() throws Exception {
+        String location = creerPanier();
+        mvc.perform(post(location + "/instruments").contentType(MediaType.APPLICATION_JSON).content(ajout(3)))
+                .andExpect(status().isOk());
+        mvc.perform(put(location + "/instruments/" + instrumentId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantite\":2}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.articles[0].quantite").value(2))
+                .andExpect(jsonPath("$.montantTotal").value(39.80));
+        mvc.perform(put(location + "/instruments/" + instrumentId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantite\":6}"))
+                .andExpect(status().isConflict());
+        mvc.perform(get(location)).andExpect(jsonPath("$.articles[0].quantite").value(2));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1", "null", "1.5", "2147483648"})
+    void quantityReplacementValidatesTheRequest(String quantity) throws Exception {
+        mvc.perform(put(creerPanier() + "/instruments/" + instrumentId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantite\":" + quantity + "}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void quantityReplacementDoesNotCreateAnAbsentLine() throws Exception {
+        mvc.perform(put(creerPanier() + "/instruments/" + instrumentId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantite\":1}"))
+                .andExpect(status().isNotFound());
+    }
 
     @Autowired
     private MockMvc mvc;

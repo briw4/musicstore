@@ -86,4 +86,24 @@ public class PanierService {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable : " + id));
     }
+
+    public PanierDTO modifierQuantite(Long id, Long instrumentId, int quantite) {
+        if (quantite <= 0) throw new BusinessException("La quantite doit etre strictement positive");
+        Panier updated = repository.update(id, panier -> {
+            var articles = new ArrayList<>(panier.getArticles());
+            int index = -1;
+            for (int i = 0; i < articles.size(); i++) {
+                if (articles.get(i).instrument().getId().equals(instrumentId)) { index = i; break; }
+            }
+            if (index < 0) throw new ResourceNotFoundException("Instrument absent du panier : " + instrumentId);
+            var instrument = instruments.findById(instrumentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Instrument introuvable : " + instrumentId));
+            if (quantite > instrument.getQuantiteStock()) {
+                throw new BusinessException("Stock insuffisant pour l'instrument : " + instrumentId);
+            }
+            articles.set(index, new LignePanier(instrument, quantite));
+            return panier.withArticles(articles);
+        }).orElseThrow(() -> new ResourceNotFoundException("Panier introuvable : " + id));
+        return mapper.toDto(updated);
+    }
 }
