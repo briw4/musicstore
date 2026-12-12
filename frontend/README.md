@@ -25,9 +25,10 @@ Ouvrir <http://127.0.0.1:4200>. Arreter avec `Ctrl+C`.
 Sous PowerShell, utiliser `npm.cmd` si la politique d'execution bloque `npm.ps1`.
 Les polices et illustrations sont servies localement, sans requete vers Google Fonts.
 
-Dans un autre terminal, depuis la racine du depot :
+Dans un autre terminal, lancer le backend depuis la racine du depot :
 
 ```powershell
+cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -46,7 +47,7 @@ npm test
 ```
 
 Le build optimise est genere dans `dist/musicstore/browser`.
-Construire d'abord le JAR avec le Maven Wrapper depuis la racine du depot.
+Construire d'abord le JAR avec le Maven Wrapper depuis le dossier `backend/`.
 Les tests lancent leur propre backend sur 18080, avec H2 en memoire et donnees initiales,
 et Angular sur 4300. Ils ne modifient pas la base locale ni les serveurs sur 4200/8080.
 Les tests couvrent les routes, les recherches combinees, le tri, la pagination,
