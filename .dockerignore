@@ -3,7 +3,9 @@
 .idea
 .vscode
 target
+backend/target
 data
+backend/data
 frontend
 HELP.md
 *.md
