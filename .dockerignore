@@ -6,7 +6,11 @@ target
 backend/target
 data
 backend/data
-frontend
+frontend/node_modules
+frontend/dist
+frontend/.angular
+frontend/test-results
+frontend/playwright-report
 HELP.md
 *.md
 Dockerfile
