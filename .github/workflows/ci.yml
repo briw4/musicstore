@@ -28,8 +28,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: backend/pom.xml
 
       - name: Build and run the tests
+        working-directory: backend
         run: ./mvnw -B verify
 
   publish:
