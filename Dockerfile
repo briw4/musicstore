@@ -13,7 +13,13 @@ RUN ./mvnw -B -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
+RUN useradd --system --no-create-home musicstore \
+    && mkdir data \
+    && chown musicstore data
+
 COPY --from=build /workspace/target/musicstore-0.0.1-SNAPSHOT.jar app.jar
 
+USER musicstore
+VOLUME /app/data
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
