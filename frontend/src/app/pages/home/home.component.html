@@ -1,0 +1,27 @@
+<section class="welcome" aria-labelledby="welcome-title">
+  <img class="welcome-photo" src="/images/concert-drummer.jpg" alt="Batteur sur scène, sous les éclairages du concert"
+    width="1623" height="1080" fetchpriority="high">
+  <div class="welcome-copy">
+    <h1 id="welcome-title">Griffon <span>Musique</span></h1>
+    <p class="shop-owner">Le magasin de Pierre Griffon.</p>
+    <p>Guitares, pianos, batteries et accessoires.</p>
+    <a mat-flat-button routerLink="/catalogue" class="catalogue-action">Voir le catalogue</a>
+  </div>
+</section>
+<section class="modules" aria-labelledby="modules-title">
+  <div class="section-heading">
+    <h2 id="modules-title">Le magasin en ligne</h2>
+  </div>
+  <div class="module-grid">
+    @for (module of modules; track module.name) {
+      <article class="module surface">
+        <span class="module-icon"><app-icon [name]="module.icon" /></span>
+        <h3>{{ module.name }}</h3>
+        <p>{{ module.description }}</p>
+        @if (module.name === 'Catalogue') { <a mat-button routerLink="/catalogue">Voir les instruments</a> }
+        @else if (module.name === 'Mon compte') { <a mat-button routerLink="/compte">Mon compte</a> }
+        @else { <a mat-button routerLink="/commandes">Mes commandes</a> }
+      </article>
+    }
+  </div>
+</section>

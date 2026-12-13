@@ -1,0 +1,40 @@
+<section class="account-card surface">
+  <h1>{{ register ? 'Créez votre compte' : 'Connectez-vous' }}</h1>
+  <p>{{ register ? 'Créez un compte pour commander et consulter vos achats.' : 'Accédez à votre panier et à vos commandes.' }}</p>
+  @if (expired) { <p class="session-notice" role="status">Votre session a expiré. Connectez-vous pour continuer.</p> }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="busy()">
+      @if (register) {
+        <div class="field-pair">
+          <label>Prénom<input formControlName="prenom" autocomplete="given-name" maxlength="255" required></label>
+          <label>Nom<input formControlName="nom" autocomplete="family-name" maxlength="255" required></label>
+        </div>
+        @if ((form.controls.prenom.invalid && form.controls.prenom.touched) || (form.controls.nom.invalid && form.controls.nom.touched)) {
+          <p class="form-error">Indiquez votre prénom et votre nom.</p>
+        }
+      }
+      <label>Email<input formControlName="email" type="email" autocomplete="email" maxlength="255" required></label>
+      @if (form.controls.email.invalid && form.controls.email.touched) { <p class="form-error">Indiquez une adresse email valide.</p> }
+      @if (register) {
+        <label>Téléphone (facultatif)<input formControlName="telephone" type="tel" autocomplete="tel" maxlength="255"></label>
+      }
+      <label>Mot de passe<input formControlName="password" type="password"
+        [autocomplete]="register ? 'new-password' : 'current-password'" maxlength="128" required>
+        @if (register) { <span class="field-help">Entre 12 et 128 caractères.</span> }
+      </label>
+      @if (form.controls.password.invalid && form.controls.password.touched) {
+        <p class="form-error">{{ register ? 'Choisissez un mot de passe de 12 à 128 caractères.' : 'Indiquez votre mot de passe.' }}</p>
+      }
+      @if (register) {
+        <label>Confirmer le mot de passe<input formControlName="confirmation" type="password" autocomplete="new-password" maxlength="128" required></label>
+        @if (form.hasError('mismatch') && form.controls.confirmation.touched) { <p class="form-error">Les mots de passe ne correspondent pas.</p> }
+      }
+      @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+      <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Veuillez patienter…' : register ? 'Créer mon compte' : 'Se connecter' }}</button>
+    </fieldset>
+  </form>
+  <p class="account-switch">
+    {{ register ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?' }}
+    <a [routerLink]="register ? '/connexion' : '/inscription'" [queryParams]="{ retour }">{{ register ? 'Se connecter' : 'Créer un compte' }}</a>
+  </p>
+</section>
