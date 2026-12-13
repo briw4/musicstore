@@ -48,15 +48,23 @@ La verification compile le projet, execute les tests et construit le JAR.
 ## Integration continue
 
 Le workflow GitHub Actions `.github/workflows/ci.yml` se lance a chaque pull request vers `main` et a chaque push sur `main`.
-Il installe Java 21 (Temurin), garde les dependances Maven en cache, puis execute `./mvnw -B verify` dans `backend/`.
-Les tests utilisent le profil `test` et une base H2 en memoire, aucun service externe n'est necessaire.
+Il contient trois jobs :
+
+- `build` : installe Java 21 (Temurin), garde les dependances Maven en cache, puis execute `./mvnw -B verify` dans `backend/`.
+- `frontend` : construit le JAR, installe Node.js 24, construit le site Angular puis lance les tests navigateur Playwright.
+  En cas d'echec, les captures sont conservees 7 jours dans l'artefact `playwright-results`.
+- `publish` : apres un push sur `main` et seulement si les deux autres jobs passent, construit l'image Docker et la publie sur GitHub Container Registry.
+
+Les tests utilisent une base H2 en memoire, aucun service externe n'est necessaire.
 Le badge en haut de ce fichier indique le resultat du dernier lancement sur `main`.
-Apres un push sur `main` et seulement si les tests passent, le job `publish` construit l'image Docker et la publie sur GitHub Container Registry.
+Dependabot verifie chaque semaine les versions des actions GitHub.
 
 ## Image Docker
 
 L'image est publiee sous `ghcr.io/briw4/musicstore` avec les tags `latest` et `sha-<commit>`.
-Le `Dockerfile` construit le JAR avec Maven puis le copie dans une image Java 21 JRE, executee par un utilisateur non root.
+Le `Dockerfile` construit le site Angular avec Node.js, l'ajoute aux fichiers statiques du backend, construit le JAR avec Maven
+puis le copie dans une image Java 21 JRE, executee par un utilisateur non root.
+Une seule image sert donc le site et l'API sur le meme port, sans proxy ni CORS.
 
 Si le depot est prive, se connecter d'abord avec un token GitHub qui a le droit `read:packages` :
 
@@ -64,7 +72,7 @@ Si le depot est prive, se connecter d'abord avec un token GitHub qui a le droit 
 docker login ghcr.io -u <utilisateur-github>
 ```
 
-Lancer l'API sur le port 8080 en gardant la base H2 dans un volume :
+Lancer le site et l'API sur le port 8080 en gardant la base H2 dans un volume :
 
 ```sh
 docker run -d --name musicstore -p 8080:8080 \
@@ -75,6 +83,8 @@ docker run -d --name musicstore -p 8080:8080 \
   ghcr.io/briw4/musicstore:latest
 ```
 
+Ouvrir <http://localhost:8080> pour le site, `/api/...` pour l'API et `/swagger-ui.html` pour la documentation.
+Les routes du site comme `/catalogue` ou `/instruments/5` renvoient `index.html`, puis Angular affiche la page.
 Les donnees restent dans le volume `musicstore-data` apres l'arret ou la mise a jour du conteneur.
 Pour garder les jetons valides entre deux lancements, reutiliser la meme valeur de `MUSICSTORE_JWT_SECRET`.
 Pour construire l'image en local, depuis la racine du depot : `docker build -t musicstore .`
@@ -95,7 +105,7 @@ Apres `verify`, le JAR peut aussi etre lance directement depuis `backend/` :
 java -jar target/musicstore-0.0.1-SNAPSHOT.jar
 ```
 
-L'API est accessible sous `/api/instruments`. Une reponse HTTP 404 sur `/` est normale.
+L'API est accessible sous `/api/instruments`. En developpement, le site se lance a part (voir Frontend Angular), une reponse HTTP 404 sur `/` est donc normale.
 
 ## Frontend Angular
 
