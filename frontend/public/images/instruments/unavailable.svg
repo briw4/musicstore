@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <rect width="600" height="400" rx="18" fill="#f0f5f9"/>
+  <g stroke="#52647a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M275 140h50l15 20h35v100H225V160h35z"/>
+    <circle cx="300" cy="210" r="27"/>
+    <path d="m230 145 140 125"/>
+  </g>
+  <text x="300" y="315" text-anchor="middle" fill="#52647a" font-family="sans-serif" font-size="18">Photo non disponible</text>
+</svg>

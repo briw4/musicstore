@@ -1,7 +1,8 @@
 HELP.md
 target/
 /data/
-.mvn/wrapper/maven-wrapper.jar
+/backend/data/
+backend/.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -32,3 +33,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Angular ###
+/frontend/node_modules/
+/frontend/.angular/
+/frontend/dist/
+/frontend/test-results/
+/frontend/playwright-report/
